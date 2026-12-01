@@ -59,7 +59,7 @@ public class Constants {
     }
 
     public enum IntakeState {
-        SHOOT(1800),
+        SHOOT(1000),
         INTAKE(2400),
         REVERSE(-1500),
         STOP(0);
@@ -92,7 +92,7 @@ public class Constants {
     }
 
     public enum FlowerToolState {
-        UP(0.80, 0.20),
+        UP(0.75, 0.25),
         DOWN(0.25, 0.75);
 
         private final double rightPosition;

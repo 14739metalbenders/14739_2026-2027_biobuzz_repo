@@ -2,8 +2,11 @@ package com.metalbenders.control.subsystems;
 
 import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.metalbenders.hardware.AS5600;
+import com.metalbenders.util.EncoderTurretController;
+import com.metalbenders.util.TurretController;
 import com.metalbenders.util.TurretController.TurretRotateCalc;
 import com.pedropathing.math.Twist;
+import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -17,6 +20,7 @@ public class TurretSubsystem extends SubsystemBase {
     private final Telemetry telemetry;
     private final DcMotorEx turretMotor;
     private final AS5600 turretEncoder;
+    private EncoderTurretController turretController;
     public double TURRET_TICKS_PER_DEGREE = (1425.1 / 360) * 1.872340426;
     private double turretMotorEncoderZero = 0;
     private double shotLeadAngle = 0;
@@ -37,15 +41,21 @@ public class TurretSubsystem extends SubsystemBase {
         this.turretMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         this.turretEncoder = hardwareMap.get(AS5600.class, "turretEncoder");
         setTurretEncoderToMotorEncoderOffset();
+        this.turretController = new EncoderTurretController(turretMotor, 7.4119, (int) turretMotorEncoderZero, -70.0, 70.0);
     }
 
     public void updateTurretPosition(
             Twist currentTwist,
             double aimError,
+            double llTimestamp,
             double launcherRPM,
             double distanceToTarget,
             boolean targetVisible) {
-        setTurretPower(currentTwist, aimError, launcherRPM, distanceToTarget, targetVisible);
+
+        turretController.updateTargetFromLimelight(aimError, llTimestamp);
+        turretController.update();
+
+        //setTurretPower(currentTwist, aimError, launcherRPM, distanceToTarget, targetVisible);
         telemetry.addData("Target Distance From Turret", distanceToTarget);
         telemetry.addData("Shot Lead Available", targetVisible && shotTimeOfFLight > 0);
     }

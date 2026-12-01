@@ -382,6 +382,8 @@ public class LimelightSubsystem extends SubsystemBase {
         }
     }
 
+    public double getLastTimestamp() { return latestResult.getTimestamp(); }
+
     private boolean isResultValid(LLResult llResult) {
         if (llResult == null || !llResult.isValid()) {
             return false;

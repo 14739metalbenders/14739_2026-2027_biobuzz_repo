@@ -26,6 +26,7 @@ public class AutoShoot extends SequentialCommandGroup {
         this.intakeSubsystem = intakeSubsystem;
         this.launchSubsystem = launchSubsystem;
         addCommands(
+                new WaitCommand(500),
                 new ParallelDeadlineGroup(
                         new WaitCommand(TIME_TO_WAIT_TO_SHOOT_BEFORE_KICK),
                         new SetLaunchGateState(launchSubsystem, OPEN),

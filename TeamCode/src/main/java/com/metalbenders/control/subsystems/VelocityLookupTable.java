@@ -13,10 +13,11 @@ public class VelocityLookupTable {
         velocityTable.put(11.0, 1040.0);
         velocityTable.put(16.0, 1045.0);
         velocityTable.put(18.0, 1045.0);
-        velocityTable.put(20.0, 1095.0);
-        velocityTable.put(22.0, 1107.0);
-        velocityTable.put(24.0, 1113.0);
-        velocityTable.put(26.0, 1115.0);
+        velocityTable.put(20.0, 1100.0);
+        velocityTable.put(22.0, 1110.0);
+        velocityTable.put(23.0, 1120.0);
+        velocityTable.put(24.0, 1125.0);
+        velocityTable.put(26.0, 1130.0);
         velocityTable.put(28.0, 1135.0);
         velocityTable.put(30.0, 1140.0);
         velocityTable.put(32.0, 1155.0);
