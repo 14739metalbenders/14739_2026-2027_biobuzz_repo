@@ -26,9 +26,9 @@ public class Teleop extends Base {
         super.initialize();
 
         //DRIVE
-        driveSubsystem.setDefaultCommand(
+        robot.getDrive().setDefaultCommand(
                 new Drive(
-                        driveSubsystem,
+                        robot,
                         () -> driverGamepad.getLeftX(),
                         () -> driverGamepad.getLeftY(),
                         () -> -driverGamepad.getRightX()
@@ -36,26 +36,26 @@ public class Teleop extends Base {
 
         //REVERSE INTAKE
         driverGamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
-                .whileActiveOnce(new RunIntake(intakeSubsystem, REVERSE))
-                .whenInactive(new StopIntake(intakeSubsystem));
+                .whileActiveOnce(new RunIntake(robot, REVERSE))
+                .whenInactive(new StopIntake(robot));
 
         driverGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
-                .whileActiveOnce(new SetFlowerToolState(flowerToolSubsystem, DOWN))
-                .whenInactive(new SetFlowerToolState(flowerToolSubsystem, UP));
+                .whileActiveOnce(new SetFlowerToolState(robot, DOWN))
+                .whenInactive(new SetFlowerToolState(robot, UP));
 
         //INTAKE
         Trigger leftTrigger = new Trigger(() -> driverGamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.2);
         leftTrigger
                 .whileActiveOnce(
                         new SequentialCommandGroup(
-                                new SetLaunchGateState(launchSubsystem, CLOSED),
-                                new RunIntake(intakeSubsystem, INTAKE)))
-                .whenInactive(new StopIntake(intakeSubsystem));
+                                new SetLaunchGateState(robot, CLOSED),
+                                new RunIntake(robot, INTAKE)))
+                .whenInactive(new StopIntake(robot));
 
         //SHOOT
         Trigger rightTrigger = new Trigger(() -> driverGamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.2);
         rightTrigger
-                .whileActiveOnce(new StartShooting(intakeSubsystem, launchSubsystem))
-                .whenInactive(new StopShooting(intakeSubsystem, launchSubsystem));
+                .whileActiveOnce(new StartShooting(robot))
+                .whenInactive(new StopShooting(robot));
     }
 }

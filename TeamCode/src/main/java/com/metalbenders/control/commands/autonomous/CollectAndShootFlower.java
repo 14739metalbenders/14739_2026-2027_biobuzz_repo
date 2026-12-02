@@ -1,22 +1,18 @@
 package com.metalbenders.control.commands.autonomous;
 
 import com.arcrobotics.ftclib.command.ParallelCommandGroup;
+import com.arcrobotics.ftclib.command.ParallelRaceGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
+import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.metalbenders.constants.Constants;
 import com.metalbenders.constants.FieldSide;
+import com.metalbenders.control.commands.RaceSafeSequentialCommandGroup;
 import com.metalbenders.control.commands.flowertool.SetFlowerToolState;
 import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
-import com.metalbenders.control.subsystems.DriveSubsystem;
-import com.metalbenders.control.subsystems.FlowerToolSubsystem;
-import com.metalbenders.control.subsystems.IntakeSubsystem;
-import com.metalbenders.control.subsystems.LaunchSubsystem;
-import com.metalbenders.control.subsystems.LimelightSubsystem;
-import com.metalbenders.control.subsystems.TurretSubsystem;
+import com.metalbenders.control.RobotContainer;
 import com.pedropathing.math.Pose;
-
-import java.util.function.Supplier;
 
 import static com.metalbenders.constants.Constants.AllianceColor;
 import static com.metalbenders.constants.Constants.AllianceColor.isRed;
@@ -24,7 +20,6 @@ import static com.metalbenders.constants.Constants.AutoChallengeType;
 import static com.metalbenders.constants.Constants.FLOWER_COLLECTION_MAX_SPEED;
 import static com.metalbenders.constants.Constants.FLOWER_COLLECT_OSCILLATION_HEADING_VARIATION;
 import static com.metalbenders.constants.Constants.FLOWER_DISTANCE_TO_BACKUP_WHEN_COLLECTING;
-import static com.metalbenders.constants.Constants.FLOWER_DISTANCE_TO_BACKUP_WHEN_FINISHED_COLLECTING;
 import static com.metalbenders.constants.Constants.FlowerToolState.DOWN;
 import static com.metalbenders.constants.Constants.FlowerToolState.UP;
 import static com.metalbenders.constants.Constants.IntakeState.INTAKE;
@@ -37,59 +32,42 @@ import static com.metalbenders.constants.FieldLocation.PARK_SIDE_FLOWER;
 public class CollectAndShootFlower extends SequentialCommandGroup {
 
     public CollectAndShootFlower(
-            FlowerToolSubsystem flowerToolSubsystem,
-            DriveSubsystem driveSubsystem,
-            IntakeSubsystem intakeSubsystem,
-            LaunchSubsystem launchSubsystem,
-            TurretSubsystem turretSubsystem,
-            LimelightSubsystem limelightSubsystem,
+            RobotContainer robot,
             Constants.AllianceColor allianceColor,
             Constants.WaypointSeriesType waypointSeriesType,
-            Constants.AutoChallengeType autoChallengeType,
-            Supplier<FieldSide> activeHiveCellFieldSideSupplier) {
+            Constants.AutoChallengeType autoChallengeType) {
         super (
                 new ParallelCommandGroup(
                         new DriveToTargetFieldSide(
-                                driveSubsystem,
+                                robot,
                                 getFlowerFieldSide(autoChallengeType, allianceColor),
                                 allianceColor,
                                 waypointSeriesType),
-                        new SetFlowerToolState(flowerToolSubsystem, DOWN)),
-                new RunIntake(intakeSubsystem, INTAKE),
-                collectFromFLower(driveSubsystem, autoChallengeType, allianceColor),
-                new StopIntake(intakeSubsystem),
+                        new SetFlowerToolState(robot, DOWN)),
+                new RunIntake(robot, INTAKE),
+                collectFromFLower(robot, autoChallengeType, allianceColor),
+                new StopIntake(robot),
                 new DriveToLaunchAndShoot(
-                        driveSubsystem,
-                        intakeSubsystem,
-                        launchSubsystem,
-                        turretSubsystem,
-                        limelightSubsystem,
+                        robot,
                         allianceColor,
-                        waypointSeriesType,
-                        activeHiveCellFieldSideSupplier),
-                new SetFlowerToolState(flowerToolSubsystem, UP));
+                        waypointSeriesType),
+                new SetFlowerToolState(robot, UP));
     }
 
     private static SequentialCommandGroup collectFromFLower(
-            DriveSubsystem driveSubsystem,
+            RobotContainer robot,
             AutoChallengeType autoChallengeType,
             AllianceColor allianceColor) {
         Pose flowerPose = getFlowerPose(autoChallengeType, allianceColor);
         return new SequentialCommandGroup(
-                new DriveToPosition(driveSubsystem, flowerPose, FLOWER_COLLECTION_MAX_SPEED)
+                new DriveToPosition(robot, flowerPose, FLOWER_COLLECTION_MAX_SPEED)
                         .withTimeout(MILLIS_TO_WAIT_FOR_FLOWER_TRAVEL),
                 new WaitCommand(MILLIS_TO_WAIT_FOR_FLOWER_INTAKE),
-                oscillateOnFlower(flowerPose, driveSubsystem),
+                oscillateOnFlower(flowerPose, robot),
+                new WaitCommand(MILLIS_TO_WAIT_FOR_FLOWER_INTAKE),
                 new DriveToPosition(
-                        driveSubsystem,
-                        getFlowerBackupPose(autoChallengeType, allianceColor, FLOWER_DISTANCE_TO_BACKUP_WHEN_COLLECTING)));
-//                new DriveToPosition(driveSubsystem, flowerPose, FLOWER_COLLECTION_MAX_SPEED)
-//                        .withTimeout(MILLIS_TO_WAIT_FOR_FLOWER_TRAVEL),
-//                new WaitCommand(MILLIS_TO_WAIT_FOR_FLOWER_INTAKE),
-//                oscillateOnFlower(flowerPose, driveSubsystem),
-//                new DriveToPosition(
-//                        driveSubsystem,
-//                        getFlowerBackupPose(autoChallengeType, allianceColor, FLOWER_DISTANCE_TO_BACKUP_WHEN_FINISHED_COLLECTING)));
+                        robot,
+                        getFlowerBackupPose(autoChallengeType, allianceColor)));
     }
 
     private static Pose getFlowerPose(AutoChallengeType autoChallengeType, AllianceColor allianceColor) {
@@ -101,46 +79,49 @@ public class CollectAndShootFlower extends SequentialCommandGroup {
     }
 
     private static FieldSide getFlowerFieldSide(AutoChallengeType autoChallengeType, AllianceColor allianceColor) {
-        if (autoChallengeType == AutoChallengeType.PARK_SIDE_FLOWER) {
-            return FieldSide.getParkSideFlowerFieldSide(allianceColor);
-        } else {
-            return FieldSide.getHiveSideFlowerFieldSide(allianceColor);
+        return FieldSide.getChallengeFieldSide(allianceColor, autoChallengeType);
+    }
+
+    private static ParallelRaceGroup oscillateOnFlower(Pose flowerPose, RobotContainer robot) {
+        ParallelRaceGroup oscillationGroup = new ParallelRaceGroup();
+        if (robot.getHuskyLens() != null) {
+            oscillationGroup.addCommands(
+                    new WaitUntilCommand(
+                            () -> robot.getHuskyLens().getBlocksOfType(Constants.ArtifactType.POLLEN).length == 0));
         }
+        oscillationGroup.addCommands(
+                new RaceSafeSequentialCommandGroup(
+                        new DriveToPosition(
+                                robot,
+                                flowerPose.withHeading(flowerPose.heading() + FLOWER_COLLECT_OSCILLATION_HEADING_VARIATION))
+                                .withTimeout(MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER),
+                        new DriveToPosition(
+                                robot,
+                                flowerPose.withHeading(flowerPose.heading() - FLOWER_COLLECT_OSCILLATION_HEADING_VARIATION))
+                                .withTimeout(MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER),
+                        new DriveToPosition(
+                                robot,
+                                flowerPose.withHeading(flowerPose.heading() + FLOWER_COLLECT_OSCILLATION_HEADING_VARIATION))
+                                .withTimeout(MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER),
+                        new DriveToPosition(
+                                robot,
+                                flowerPose.withHeading(flowerPose.heading() - FLOWER_COLLECT_OSCILLATION_HEADING_VARIATION))
+                                .withTimeout(MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER)));
+        return oscillationGroup;
     }
-
-    private static SequentialCommandGroup oscillateOnFlower(Pose flowerPose, DriveSubsystem driveSubsystem) {
-        return new SequentialCommandGroup(
-                new DriveToPosition(
-                        driveSubsystem,
-                        flowerPose.withHeading(flowerPose.heading() + FLOWER_COLLECT_OSCILLATION_HEADING_VARIATION))
-                        .withTimeout(MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER),
-                new DriveToPosition(
-                        driveSubsystem,
-                        flowerPose.withHeading(flowerPose.heading() - FLOWER_COLLECT_OSCILLATION_HEADING_VARIATION))
-                        .withTimeout(MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER),
-                new DriveToPosition(
-                        driveSubsystem,
-                        flowerPose.withHeading(flowerPose.heading() + FLOWER_COLLECT_OSCILLATION_HEADING_VARIATION))
-                        .withTimeout(MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER),
-                new DriveToPosition(
-                        driveSubsystem,
-                        flowerPose.withHeading(flowerPose.heading() - FLOWER_COLLECT_OSCILLATION_HEADING_VARIATION))
-                        .withTimeout(MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER));
-    }
-
     private static Pose getFlowerBackupPose(
-            AutoChallengeType autoChallengeType, Constants.AllianceColor allianceColor, double distanceToBackup) {
+            AutoChallengeType autoChallengeType, Constants.AllianceColor allianceColor) {
         Pose flowerPose = getFlowerPose(autoChallengeType, allianceColor);
         if (autoChallengeType == AutoChallengeType.PARK_SIDE_FLOWER) {
             if (isRed(allianceColor)) {
-                return flowerPose.withX(flowerPose.x() + distanceToBackup);
+                return flowerPose.withX(flowerPose.x() + FLOWER_DISTANCE_TO_BACKUP_WHEN_COLLECTING);
             }
-            return flowerPose.withX(flowerPose.x() - distanceToBackup);
+            return flowerPose.withX(flowerPose.x() - FLOWER_DISTANCE_TO_BACKUP_WHEN_COLLECTING);
         } else {
             if (isRed(allianceColor)) {
-                return flowerPose.withY(flowerPose.y() - distanceToBackup);
+                return flowerPose.withY(flowerPose.y() - FLOWER_DISTANCE_TO_BACKUP_WHEN_COLLECTING);
             }
-            return flowerPose.withY(flowerPose.y() + distanceToBackup);
+            return flowerPose.withY(flowerPose.y() + FLOWER_DISTANCE_TO_BACKUP_WHEN_COLLECTING);
         }
     }
 }

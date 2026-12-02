@@ -6,29 +6,29 @@ import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.metalbenders.constants.Constants;
 import com.metalbenders.constants.FieldLocation;
 import com.metalbenders.constants.FieldSide;
-import com.metalbenders.control.subsystems.DriveSubsystem;
+import com.metalbenders.control.RobotContainer;
 
 import static com.metalbenders.constants.AutoFieldBoundary.UNDER_HIVE_FIELD_BOUNDARY;
 
 public class AutoPark extends SequentialCommandGroup {
 
     public AutoPark(
-            DriveSubsystem driveSubsystem,
+            RobotContainer robot,
             Constants.AllianceColor allianceColor,
             Constants.WaypointSeriesType waypointSeriesType) {
         super (
                 new ConditionalCommand(
                         new DriveToPosition(
-                                driveSubsystem,
+                                robot,
                                 () -> FieldLocation.getWaypointLocation(
-                                        FieldSide.getParkFieldSide(allianceColor), waypointSeriesType).getPose(allianceColor)),
+                                        FieldSide.getChallengeFieldSide(allianceColor, Constants.AutoChallengeType.PARK), waypointSeriesType).getPose(allianceColor)),
                         new InstantCommand(),
-                        () -> UNDER_HIVE_FIELD_BOUNDARY.isPoseWithinBoundary(driveSubsystem.getCurrentPose())),
+                        () -> UNDER_HIVE_FIELD_BOUNDARY.isPoseWithinBoundary(robot.getDrive().getCurrentPose())),
                 new DriveToTargetFieldSide(
-                        driveSubsystem,
-                        () -> FieldSide.getParkFieldSide(allianceColor),
+                        robot,
+                        () -> FieldSide.getChallengeFieldSide(allianceColor, Constants.AutoChallengeType.PARK),
                         allianceColor,
                         waypointSeriesType),
-                new DriveToPosition(driveSubsystem, FieldLocation.getParkLocation().getPose(allianceColor)));
+                new DriveToPosition(robot, FieldLocation.getParkLocation().getPose(allianceColor)));
     }
 }

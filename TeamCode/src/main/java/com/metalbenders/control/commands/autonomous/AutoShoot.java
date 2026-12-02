@@ -9,7 +9,8 @@ import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
 import com.metalbenders.control.subsystems.IntakeSubsystem;
 import com.metalbenders.control.subsystems.LaunchSubsystem;
-import com.metalbenders.control.subsystems.TurretSubsystem;
+import com.metalbenders.control.subsystems.LightingSubsystem;
+import com.metalbenders.control.RobotContainer;
 
 import static com.metalbenders.constants.Constants.IntakeState.SHOOT;
 import static com.metalbenders.constants.Constants.LaunchGateState.CLOSED;
@@ -21,24 +22,26 @@ public class AutoShoot extends SequentialCommandGroup {
 
     private final IntakeSubsystem intakeSubsystem;
     private final LaunchSubsystem launchSubsystem;
+    private final LightingSubsystem lightingSubsystem;
 
-    public AutoShoot(IntakeSubsystem intakeSubsystem, LaunchSubsystem launchSubsystem, TurretSubsystem turretSubsystem) {
-        this.intakeSubsystem = intakeSubsystem;
-        this.launchSubsystem = launchSubsystem;
+    public AutoShoot(RobotContainer robot) {
+        this.intakeSubsystem = robot.getIntake();
+        this.launchSubsystem = robot.getLaunch();
+        this.lightingSubsystem = robot.getLighting();
         addCommands(
                 new WaitCommand(500),
                 new ParallelDeadlineGroup(
                         new WaitCommand(TIME_TO_WAIT_TO_SHOOT_BEFORE_KICK),
-                        new SetLaunchGateState(launchSubsystem, OPEN),
-                        new RunIntake(intakeSubsystem, SHOOT)
+                        new SetLaunchGateState(robot, OPEN),
+                        new RunIntake(robot, SHOOT)
                 ),
-                new StopIntake(intakeSubsystem),
-                new SetLaunchGateState(launchSubsystem, KICK),
-                new SetLaunchGateState(launchSubsystem, CLOSED)
+                new StopIntake(robot),
+                new SetLaunchGateState(robot, KICK),
+                new SetLaunchGateState(robot, CLOSED)
         );
-        //Note: turretSubsystem is not used in this command, but it is added as a requirement so the turret doesn't
+        //Note: the turret is not used in this command, but it is added as a requirement so the turret doesn't
         // move while shooting
-        addRequirements(intakeSubsystem, launchSubsystem, turretSubsystem);
+        addRequirements(intakeSubsystem, launchSubsystem, robot.getTurret());
     }
 
     @Override
@@ -49,5 +52,6 @@ public class AutoShoot extends SequentialCommandGroup {
             intakeSubsystem.setIntakeState(Constants.IntakeState.STOP);
             launchSubsystem.setLaunchGateState(CLOSED);
         }
+        lightingSubsystem.onShotCompleted();
     }
 }

@@ -229,9 +229,9 @@ public class LimelightSubsystem extends SubsystemBase {
         double pitchRadians = Math.toRadians(tagAngles.getPitch(AngleUnit.DEGREES));
         double RollRadians = Math.toRadians(tagAngles.getRoll(AngleUnit.DEGREES));
 
-        double xOffset = 0;
-        double yOffset = -0.190;
-        double zOffset = -0.150;
+        double xOffset = 0.001;
+        double yOffset = 0.001;
+        double zOffset = -0.170;
         // Determine where the Cell Center lives relative to the Tag's own origin (Tag Space)
         // - If Tag 1 or 3 (Left side of cell face), the center is to its right (+X)
         // - If Tag 2 or 4 (Right side of cell face), the center is to its left (-X)

@@ -5,51 +5,55 @@ import com.metalbenders.constants.Constants;
 import com.metalbenders.constants.FieldSide;
 import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
-import com.metalbenders.control.subsystems.DriveSubsystem;
-import com.metalbenders.control.subsystems.IntakeSubsystem;
-import com.metalbenders.control.subsystems.LaunchSubsystem;
-import com.metalbenders.control.subsystems.LimelightSubsystem;
-import com.metalbenders.control.subsystems.TurretSubsystem;
-
-import java.util.function.Supplier;
+import com.metalbenders.control.RobotContainer;
+import com.pedropathing.math.Pose;
 
 import static com.metalbenders.constants.Constants.IntakeState.INTAKE;
 import static com.metalbenders.constants.Constants.MILLIS_TO_WAIT_FOR_GARDEN_INTAKE;
 import static com.metalbenders.constants.Constants.MILLIS_TO_WAIT_FOR_GARDEN_TRAVEL;
 import static com.metalbenders.constants.FieldLocation.GARDEN_END;
 import static com.metalbenders.constants.FieldLocation.GARDEN_START;
+import static com.metalbenders.constants.FieldLocation.PARTNER_PRELOAD_END;
+import static com.metalbenders.constants.FieldLocation.PARTNER_PRELOAD_START;
 
 public class CollectAndShootGarden extends SequentialCommandGroup {
 
     public CollectAndShootGarden(
-            DriveSubsystem driveSubsystem,
-            IntakeSubsystem intakeSubsystem,
-            LaunchSubsystem launchSubsystem,
-            TurretSubsystem turretSubsystem,
-            LimelightSubsystem limelightSubsystem,
+            RobotContainer robot,
             Constants.AllianceColor allianceColor,
             Constants.WaypointSeriesType waypointSeriesType,
-            Supplier<FieldSide> activeHiveCellFieldSideSupplier) {
-        super (
+            Constants.AutoChallengeType autoChallengeType) {
+        addCommands (
                 new DriveToTargetFieldSide(
-                        driveSubsystem,
-                        () -> FieldSide.getGardenFieldSide(allianceColor),
+                        robot,
+                        () -> FieldSide.getChallengeFieldSide(allianceColor, autoChallengeType),
                         allianceColor,
                         waypointSeriesType),
-                new DriveToPosition(driveSubsystem, GARDEN_START.getPose(allianceColor))
+                new DriveToPosition(robot, getIntakeStartPose(autoChallengeType, allianceColor))
                         .withTimeout(MILLIS_TO_WAIT_FOR_GARDEN_TRAVEL),
-                new RunIntake(intakeSubsystem, INTAKE),
-                new DriveToPosition(driveSubsystem, GARDEN_END.getPose(allianceColor))
+                new RunIntake(robot, INTAKE),
+                new DriveToPosition(robot, getIntakeEndPose(autoChallengeType, allianceColor))
                         .withTimeout(MILLIS_TO_WAIT_FOR_GARDEN_INTAKE),
-                new StopIntake(intakeSubsystem),
+                new StopIntake(robot),
                 new DriveToLaunchAndShoot(
-                        driveSubsystem,
-                        intakeSubsystem,
-                        launchSubsystem,
-                        turretSubsystem,
-                        limelightSubsystem,
+                        robot,
                         allianceColor,
-                        waypointSeriesType,
-                        activeHiveCellFieldSideSupplier));
+                        waypointSeriesType));
+    }
+
+    private Pose getIntakeStartPose(
+            Constants.AutoChallengeType autoChallengeType, Constants.AllianceColor allianceColor) {
+        if (autoChallengeType == Constants.AutoChallengeType.PARTNER_PRELOAD) {
+            return PARTNER_PRELOAD_START.getPose(allianceColor);
+        }
+        return GARDEN_START.getPose(allianceColor);
+    }
+
+    private Pose getIntakeEndPose(
+            Constants.AutoChallengeType autoChallengeType, Constants.AllianceColor allianceColor) {
+        if (autoChallengeType == Constants.AutoChallengeType.PARTNER_PRELOAD) {
+            return PARTNER_PRELOAD_END.getPose(allianceColor);
+        }
+        return GARDEN_END.getPose(allianceColor);
     }
 }

@@ -2,7 +2,7 @@ package com.metalbenders.control.subsystems;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.arcrobotics.ftclib.command.SubsystemBase;
-import com.metalbenders.constants.LaunchVelocity;
+import com.metalbenders.constants.VelocityLookupTable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -15,9 +15,6 @@ import static com.metalbenders.constants.Constants.LAUNCHER_VELOCITY_PID;
 import static com.metalbenders.constants.Constants.LaunchGateState;
 import static com.metalbenders.constants.Constants.LaunchGateState.CLOSED;
 import static com.metalbenders.constants.Constants.OpModeType;
-import static com.metalbenders.constants.LaunchVelocity.AUTONOMOUS;
-import static com.metalbenders.constants.LaunchVelocity.IDLE;
-import static com.metalbenders.constants.LaunchVelocity.getLaunchVelocityByDistance;
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_USING_ENCODER;
 
 @Config
@@ -31,6 +28,8 @@ public class LaunchSubsystem extends SubsystemBase {
     private LaunchGateState launchGateState;
 
     public static double theVelocity = 0;
+    /** Tolerance in the native units returned by VelocityLookupTable.getTargetVelocity(). */
+    public static double READY_VELOCITY_TOLERANCE = 50;
 
     public LaunchSubsystem(HardwareMap hardwareMap, Telemetry telemetry, OpModeType opModeType) {
         this.telemetry = telemetry;
@@ -69,22 +68,33 @@ public class LaunchSubsystem extends SubsystemBase {
         return (launcher.getVelocity() * 60) / 28;
     }
 
+    public double getTargetVelocity() {
+        return theVelocity > 0 ? theVelocity : targetLaunchVelocity;
+    }
+
+    public boolean isAtTargetVelocity() {
+        return isVelocityWithinTolerance(
+                launcher.getVelocity(), getTargetVelocity(), READY_VELOCITY_TOLERANCE);
+    }
+
+    static boolean isVelocityWithinTolerance(double actual, double target, double tolerance) {
+        return Double.isFinite(actual) && Double.isFinite(target) && Double.isFinite(tolerance)
+                && target > 0 && tolerance >= 0 && Math.abs(actual - target) <= tolerance;
+    }
+
     @Override
     public void periodic() {
 //        launcher.setVelocity(targetLaunchVelocity.getVelocity());
 
-        if ( theVelocity > 0 ) {
-            launcher.setVelocity(theVelocity);
-        } else {
-            launcher.setVelocity(targetLaunchVelocity);
-        }
+        launcher.setVelocity(getTargetVelocity());
 
         telemetry.addLine(this.getClass().getSimpleName());
         telemetry.addLine("--------------------------------");
 //        telemetry.addData("Target Velocity",
 //                targetLaunchVelocity.name() + " (" + targetLaunchVelocity.getVelocity() + " rpm)");
-        telemetry.addData("Target Velocity", targetLaunchVelocity);
+        telemetry.addData("Target Velocity", getTargetVelocity());
         telemetry.addData("Actual Velocity", launcher.getVelocity());
+        telemetry.addData("Launcher At Target Velocity", isAtTargetVelocity());
         telemetry.addData("Launch Gate State", launchGateState);
         telemetry.addLine();
     }

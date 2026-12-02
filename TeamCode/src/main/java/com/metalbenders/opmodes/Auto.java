@@ -7,6 +7,7 @@ import com.arcrobotics.ftclib.command.ParallelRaceGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.metalbenders.constants.Constants;
+import com.metalbenders.control.commands.RaceSafeSequentialCommandGroup;
 import com.metalbenders.control.commands.flowertool.SetFlowerToolState;
 import com.metalbenders.control.commands.launcher.SetLaunchGateState;
 import com.metalbenders.control.commands.autonomous.AutoPark;
@@ -35,29 +36,27 @@ public class Auto extends Base {
     @Override
     public void initialize() {
         super.initialize();
-        SequentialCommandGroup commands = new SequentialCommandGroup();
+        SequentialCommandGroup commands = new RaceSafeSequentialCommandGroup();
         for (Constants.AutoChallengeType autoChallengeType : autoStrategy) {
             switch (autoChallengeType) {
                 case PRELOAD:
                     addPreload(commands);
                     break;
                 case GARDEN:
-                    addGarden(commands);
+                case PARTNER_PRELOAD:
+                    addGarden(commands, autoChallengeType);
                     break;
                 case PARK_SIDE_FLOWER:
                 case HIVE_SIDE_FLOWER:
                     addFlower(commands, autoChallengeType);
                     break;
-                case PARK:
-                    commands.addCommands(new AutoPark(driveSubsystem, allianceColor, waypointSeriesType));
-                    break;
             }
         }
-//        if (autoStrategy.contains(PARK)) {
-//            autoCommands = addParkOverride(commands);
-//        } else {
+        if (autoStrategy.contains(PARK)) {
+            autoCommands = addParkOverride(commands);
+        } else {
             autoCommands = commands;
-//        }
+        }
     }
 
     @Override
@@ -72,43 +71,28 @@ public class Auto extends Base {
     private void addPreload(SequentialCommandGroup commands) {
         commands.addCommands(
                 new ShootPreload(
-                        driveSubsystem,
-                        intakeSubsystem,
-                        launchSubsystem,
-                        turretSubsystem,
-                        limelightSubsystem,
+                        robot,
                         allianceColor,
                         waypointSeriesType,
-                        limelightSubsystem::getActiveHiveCellFieldSide,
                         !startingOnActiveSide));
     }
 
-    private void addGarden(SequentialCommandGroup commands) {
+    private void addGarden(SequentialCommandGroup commands, Constants.AutoChallengeType autoChallengeType) {
         commands.addCommands(
                 new CollectAndShootGarden(
-                        driveSubsystem,
-                        intakeSubsystem,
-                        launchSubsystem,
-                        turretSubsystem,
-                        limelightSubsystem,
+                        robot,
                         allianceColor,
                         waypointSeriesType,
-                        limelightSubsystem::getActiveHiveCellFieldSide));
+                        autoChallengeType));
     }
 
     private void addFlower(SequentialCommandGroup commands, Constants.AutoChallengeType autoChallengeType) {
         commands.addCommands(
                 new CollectAndShootFlower(
-                        flowerToolSubsystem,
-                        driveSubsystem,
-                        intakeSubsystem,
-                        launchSubsystem,
-                        turretSubsystem,
-                        limelightSubsystem,
+                        robot,
                         allianceColor,
                         waypointSeriesType,
-                        autoChallengeType,
-                        limelightSubsystem::getActiveHiveCellFieldSide));
+                        autoChallengeType));
     }
 
     private SequentialCommandGroup addParkOverride(SequentialCommandGroup commands) {
@@ -118,11 +102,11 @@ public class Auto extends Base {
                         new WaitCommand(AUTO_PARK_OVERRIDE_DELAY_MILLIS)
                 ),
                 new ParallelCommandGroup(
-                        new InstantCommand(() -> driveSubsystem.stop()),
-                        new StopIntake(intakeSubsystem),
-                        new SetLaunchGateState(launchSubsystem, CLOSED),
-                        new SetFlowerToolState(flowerToolSubsystem, UP)
+                        new InstantCommand(() -> robot.getDrive().stop()),
+                        new StopIntake(robot),
+                        new SetLaunchGateState(robot, CLOSED),
+                        new SetFlowerToolState(robot, UP)
                 ),
-                new AutoPark(driveSubsystem, allianceColor, waypointSeriesType));
+                new AutoPark(robot, allianceColor, waypointSeriesType));
     }
 }

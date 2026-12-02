@@ -1,7 +1,6 @@
 package com.metalbenders.util;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.metalbenders.control.subsystems.LightingSubsystem;
 import com.pedropathing.math.Twist;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
@@ -120,7 +119,7 @@ public class TurretController {
         }
 
         // 1. Check deadband FIRST to skip unnecessary math
-        if (Math.abs(error) < AIM_DEADBAND) {
+        if (isWithinAimDeadband(error)) {
             aimIntegral = 0;
             aimLastError = error;
             aimTimer.reset(); // Still reset timer so dt doesn't explode for the next cycle
@@ -147,6 +146,11 @@ public class TurretController {
 
         // 6. Clamp final output for motor safety
         return Range.clip(output, -1, 1);
+    }
+
+    public static boolean isWithinAimDeadband(double error) {
+        return Double.isFinite(error) && Double.isFinite(AIM_DEADBAND)
+                && AIM_DEADBAND > 0 && Math.abs(error) < AIM_DEADBAND;
     }
 
     /**

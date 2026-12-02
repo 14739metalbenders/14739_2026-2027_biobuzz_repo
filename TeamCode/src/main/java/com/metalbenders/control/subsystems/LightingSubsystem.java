@@ -12,15 +12,43 @@ public class LightingSubsystem extends SubsystemBase {
     private static final double BLINK_INTERVAL_SECONDS = 2.0;
     private final Servo lightingServo;
     private final Telemetry telemetry;
-    private final ElapsedTime animationTimer = new ElapsedTime();
+    private final ElapsedTime animationTimer;
+    private final Constants.IndicatorLedEnum allianceColor;
     private Constants.IndicatorLedEnum currentColor;
     private Constants.IndicatorAnimationEnum currentAnimation = Constants.IndicatorAnimationEnum.SOLID;
 
     public LightingSubsystem(HardwareMap hardwareMap, Telemetry telemetry, Constants.AllianceColor allianceColor) {
-        this.lightingServo = hardwareMap.get(Servo.class, "signalLed");
+        this(hardwareMap.get(Servo.class, "signalLed"), telemetry, allianceColor, new ElapsedTime());
+    }
+
+    LightingSubsystem(Servo lightingServo, Telemetry telemetry,
+                      Constants.AllianceColor allianceColor, ElapsedTime animationTimer) {
+        this.lightingServo = lightingServo;
         this.telemetry = telemetry;
-        setCurrentColor(Constants.IndicatorLedEnum.valueOf(allianceColor.name()));
+        this.animationTimer = animationTimer;
+        this.allianceColor = Constants.IndicatorLedEnum.valueOf(allianceColor.name());
+        setCurrentColor(this.allianceColor);
         setCurrentAnimation(Constants.IndicatorAnimationEnum.SOLID);
+    }
+
+    public void updateShotReadiness(boolean ready) {
+        updateShotReadiness(ready, false);
+    }
+
+    /** Green when ready to shoot, yellow when all intake sensors are pressed, else alliance color. */
+    public void updateShotReadiness(boolean ready, boolean allIntakeSensorsPressed) {
+        if (ready) {
+            setCurrentColor(Constants.IndicatorLedEnum.GREEN);
+        } else if (allIntakeSensorsPressed) {
+            setCurrentColor(Constants.IndicatorLedEnum.YELLOW);
+        } else {
+            setCurrentColor(allianceColor);
+        }
+    }
+
+    /** Restores alliance color; the next readiness update may immediately select green again. */
+    public void onShotCompleted() {
+        setCurrentColor(allianceColor);
     }
 
     public void setCurrentColor(Constants.IndicatorLedEnum color) {

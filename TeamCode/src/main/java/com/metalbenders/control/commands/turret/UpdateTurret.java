@@ -5,6 +5,7 @@ import com.metalbenders.control.subsystems.DriveSubsystem;
 import com.metalbenders.control.subsystems.LaunchSubsystem;
 import com.metalbenders.control.subsystems.LimelightSubsystem;
 import com.metalbenders.control.subsystems.TurretSubsystem;
+import com.metalbenders.control.RobotContainer;
 
 public class UpdateTurret extends CommandBase {
 
@@ -13,12 +14,11 @@ public class UpdateTurret extends CommandBase {
     private final DriveSubsystem driveSubsystem;
     private final LaunchSubsystem launchSubsystem;
 
-    public UpdateTurret(
-            TurretSubsystem turretSubsystem, LimelightSubsystem limelightSubsystem, DriveSubsystem driveSubsystem, LaunchSubsystem launchSubsystem) {
-        this.turretSubsystem = turretSubsystem;
-        this.limelightSubsystem = limelightSubsystem;
-        this.driveSubsystem = driveSubsystem;
-        this.launchSubsystem = launchSubsystem;
+    public UpdateTurret(RobotContainer robot) {
+        this.turretSubsystem = robot.getTurret();
+        this.limelightSubsystem = robot.getLimelight();
+        this.driveSubsystem = robot.getDrive();
+        this.launchSubsystem = robot.getLaunch();
         addRequirements(turretSubsystem);
     }
 

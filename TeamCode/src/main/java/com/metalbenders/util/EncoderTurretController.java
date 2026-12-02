@@ -14,10 +14,10 @@ public class EncoderTurretController {
 
     // Hardware & PID Constants (Tuned for goBILDA 117 RPM + 47T:88T)
     private final double TICKS_PER_DEGREE;
-    public static double kP = 0.0045;
+    public static double kP = 0.003;
     public static double kI = 0.0;
-    public static double kD = 0.00015;
-    public static double kF = 0.008;
+    public static double kD = 0.00005;
+    public static double kF = 0.0;
 
     public static double MAX_POWER = 0.9;
     public static int DEADBAND_TICKS = 5; // ~0.67// degrees tolerance

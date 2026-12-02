@@ -10,31 +10,43 @@ public enum FieldSide {
     SCORING,
     AUDIENCE;
 
-    public static FieldSide getParkFieldSide(Constants.AllianceColor allianceColor) {
-        return isRed(allianceColor) ? SCORING : AUDIENCE;
+    private static FieldSide getParkFieldSide(Constants.AllianceColor allianceColor) {
+        return getStartingHiveCellFieldSide(allianceColor);
     }
 
-    public static FieldSide getGardenFieldSide(Constants.AllianceColor allianceColor) {
-        return isRed(allianceColor) ? AUDIENCE : SCORING;
+    private static FieldSide getHiveSideFlowerFieldSide(Constants.AllianceColor allianceColor) {
+        return getStartingHiveCellFieldSide(allianceColor).getOppositeSide();
     }
 
-    public static FieldSide getHiveSideFlowerFieldSide(Constants.AllianceColor allianceColor) {
-        return getParkFieldSide(allianceColor);
-    }
-
-    public static FieldSide getParkSideFlowerFieldSide(Constants.AllianceColor allianceColor) {
-        return getGardenFieldSide(allianceColor);
+    private static FieldSide getParkSideFlowerFieldSide(Constants.AllianceColor allianceColor) {
+        return getStartingHiveCellFieldSide(allianceColor);
     }
 
     public static FieldSide getRobotStartingFieldSide(
             Constants.AllianceColor allianceColor, boolean startingOnActiveSide) {
         return startingOnActiveSide
-                ? getGardenFieldSide(allianceColor)
-                : getParkFieldSide(allianceColor);
+                ? getStartingHiveCellFieldSide(allianceColor)
+                : getStartingHiveCellFieldSide(allianceColor).getOppositeSide();
     }
 
     public static FieldSide getStartingHiveCellFieldSide(Constants.AllianceColor allianceColor) {
-        return getGardenFieldSide(allianceColor);
+        return isRed(allianceColor) ? AUDIENCE : SCORING;
+    }
+
+    public static FieldSide getChallengeFieldSide(Constants.AllianceColor allianceColor, Constants.AutoChallengeType autoChallengeType) {
+        switch (autoChallengeType) {
+            case GARDEN:
+                return getStartingHiveCellFieldSide(allianceColor);
+            case PARTNER_PRELOAD:
+                return getStartingHiveCellFieldSide(allianceColor).getOppositeSide();
+            case PARK_SIDE_FLOWER:
+                return getParkSideFlowerFieldSide(allianceColor);
+            case HIVE_SIDE_FLOWER:
+                return getHiveSideFlowerFieldSide(allianceColor);
+            case PARK:
+                return getParkFieldSide(allianceColor);
+        }
+        return null;
     }
 
     public static FieldSide getCurrentFieldSide(Pose currentPose) {

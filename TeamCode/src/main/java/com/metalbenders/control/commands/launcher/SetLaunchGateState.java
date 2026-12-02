@@ -4,17 +4,17 @@ import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.ParallelDeadlineGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.metalbenders.constants.Constants;
-import com.metalbenders.control.subsystems.LaunchSubsystem;
+import com.metalbenders.control.RobotContainer;
 
 import static com.metalbenders.constants.Constants.LAUNCH_GATE_POSITION_DELAY_MILLI;
 
 public class SetLaunchGateState extends ParallelDeadlineGroup {
 
-    public SetLaunchGateState(LaunchSubsystem launchSubsystem, Constants.LaunchGateState launchGateState) {
+    public SetLaunchGateState(RobotContainer robot, Constants.LaunchGateState launchGateState) {
         super (
                 new WaitCommand(LAUNCH_GATE_POSITION_DELAY_MILLI),
                 new InstantCommand(
-                        () -> launchSubsystem.setLaunchGateState(launchGateState),
-                        launchSubsystem));
+                        () -> robot.getLaunch().setLaunchGateState(launchGateState),
+                        robot.getLaunch()));
     }
 }
