@@ -24,7 +24,7 @@ public class DriveToPosition extends CommandBase {
         this.pose = pose;
         this.poseSupplier = null;
         this.maxSpeed = maxSpeed;
-        addRequirements(driveSubsystem);
+//        addRequirements(driveSubsystem);
     }
 
     public DriveToPosition(RobotContainer robot, Supplier<Pose> poseSupplier) {
@@ -36,7 +36,7 @@ public class DriveToPosition extends CommandBase {
         this.pose = null;
         this.poseSupplier = poseSupplier;
         this.maxSpeed = maxSpeed;
-        addRequirements(driveSubsystem);
+//        addRequirements(driveSubsystem);
     }
 
     @Override

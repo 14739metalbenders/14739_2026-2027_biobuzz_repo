@@ -18,6 +18,6 @@ public class StartShooting extends SequentialCommandGroup {
         );
         //Note: turretSubsystem is not used in this command, but it is added as a requirement so the turret doesn't
         // move while shooting
-        addRequirements(robot.getIntake(), robot.getLaunch(), robot.getTurret());
+//        addRequirements(robot.getIntake(), robot.getLaunch(), robot.getTurret());
     }
 }

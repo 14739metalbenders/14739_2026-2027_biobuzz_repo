@@ -75,8 +75,9 @@ public class RobotContainer {
         if (opModeType == OpModeType.AUTO) {
             lidar = new LidarSubsystem(hardwareMap, telemetry);
             huskyLens = new HuskyLensSubsystem(hardwareMap, telemetry, allianceColor);
+        } else {
+            turret.setDefaultCommand(new UpdateTurret(this));
         }
-        turret.setDefaultCommand(new UpdateTurret(this));
         launch.setDefaultCommand(new UpdateLauncher(this));
         initialized = true;
         checkHealth();
@@ -109,7 +110,7 @@ public class RobotContainer {
         telemetry.addData("Ready To Shoot", readyToShoot);
     }
 
-    static boolean isShotReady(
+    public static boolean isShotReady(
             boolean hiveDetected, boolean launcherAtTarget, double aimError, boolean allIntakeStagesTriggered) {
         return hiveDetected
                 && launcherAtTarget

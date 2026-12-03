@@ -1,5 +1,7 @@
 package com.metalbenders.control.commands.autonomous;
 
+import com.arcrobotics.ftclib.command.ConditionalCommand;
+import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.ParallelCommandGroup;
 import com.arcrobotics.ftclib.command.ParallelRaceGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
@@ -8,6 +10,7 @@ import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.metalbenders.constants.Constants;
 import com.metalbenders.constants.FieldSide;
 import com.metalbenders.control.commands.RaceSafeSequentialCommandGroup;
+import com.metalbenders.control.commands.drive.Drive;
 import com.metalbenders.control.commands.flowertool.SetFlowerToolState;
 import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
@@ -28,6 +31,7 @@ import static com.metalbenders.constants.Constants.MILLIS_TO_WAIT_FOR_FLOWER_TRA
 import static com.metalbenders.constants.Constants.MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER;
 import static com.metalbenders.constants.FieldLocation.HIVE_SIDE_FLOWER;
 import static com.metalbenders.constants.FieldLocation.PARK_SIDE_FLOWER;
+import static com.metalbenders.constants.FieldLocation.PRE_HIVE_SIDE_FLOWER;
 
 public class CollectAndShootFlower extends SequentialCommandGroup {
 
@@ -37,6 +41,10 @@ public class CollectAndShootFlower extends SequentialCommandGroup {
             Constants.WaypointSeriesType waypointSeriesType,
             Constants.AutoChallengeType autoChallengeType) {
         super (
+                new ConditionalCommand(
+                        new DriveToPosition(robot, PRE_HIVE_SIDE_FLOWER.getPose(allianceColor)),
+                        new InstantCommand(),
+                        () -> autoChallengeType == AutoChallengeType.HIVE_SIDE_FLOWER),
                 new ParallelCommandGroup(
                         new DriveToTargetFieldSide(
                                 robot,

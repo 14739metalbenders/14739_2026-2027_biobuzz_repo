@@ -41,7 +41,7 @@ public class AutoShoot extends SequentialCommandGroup {
         );
         //Note: the turret is not used in this command, but it is added as a requirement so the turret doesn't
         // move while shooting
-        addRequirements(intakeSubsystem, launchSubsystem, robot.getTurret());
+//        addRequirements(intakeSubsystem, launchSubsystem, robot.getTurret());
     }
 
     @Override

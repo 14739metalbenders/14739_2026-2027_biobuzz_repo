@@ -21,7 +21,7 @@ public class StopShooting extends SequentialCommandGroup {
                 new SetLaunchGateState(robot, KICK),
                 new SetLaunchGateState(robot, CLOSED)
         );
-        addRequirements(robot.getLaunch());
+//        addRequirements(robot.getLaunch());
     }
 
     @Override

@@ -143,7 +143,7 @@ public class LimelightTargeting extends LinearOpMode {
         telemetry.addData("3D Dist", tagDistance3D);
         telemetry.addData("2D Dist", tagDistance);
         telemetry.addData("Aim Error", aimError);
-        telemetry.update();
+//        telemetry.update();
 
     }
 

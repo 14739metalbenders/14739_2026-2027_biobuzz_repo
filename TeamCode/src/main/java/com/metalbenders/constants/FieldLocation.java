@@ -29,10 +29,12 @@ public enum FieldLocation {
     SCORE_SIDE_HIVE_CELL(
             new Pose(57.75, 87, Math.toRadians(90)), Symmetry.MIRROR_X),
     //Flower Locations
+    PRE_HIVE_SIDE_FLOWER(
+            new Pose(47, 116, Math.toRadians(90)), Symmetry.ROTATE_180),
     HIVE_SIDE_FLOWER(
             new Pose(47, 131.5, Math.toRadians(90)), Symmetry.ROTATE_180),
     PARK_SIDE_FLOWER(
-            new Pose(10, 47, Math.toRadians(180)), Symmetry.ROTATE_180),
+            new Pose(11, 47, Math.toRadians(180)), Symmetry.ROTATE_180),
     //Garden Locations
     GARDEN_START(
             new Pose(22, 7, Math.toRadians(180)), Symmetry.ROTATE_180),

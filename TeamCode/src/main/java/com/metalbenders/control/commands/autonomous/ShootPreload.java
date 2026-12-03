@@ -15,10 +15,10 @@ public class ShootPreload extends SequentialCommandGroup {
             Constants.WaypointSeriesType waypointSeriesType,
             boolean waitToShoot) {
         //drive to launch location on current field side
-//        new DriveToPosition(
-//                robot,
-//                () -> FieldLocation.getLaunchLocation(
-//                        FieldSide.getCurrentFieldSide(robot.getDrive().getCurrentPose())).getPose(allianceColor));
+        new DriveToPosition(
+                robot,
+                () -> FieldLocation.getLaunchLocation(
+                        FieldSide.getCurrentFieldSide(robot.getDrive().getCurrentPose())).getPose(allianceColor));
         //wait for the hive to switch
         if (waitToShoot) {
             addCommands(new WaitForHiveSwitch(robot, () -> FieldSide.getCurrentFieldSide(robot.getDrive().getCurrentPose())));
