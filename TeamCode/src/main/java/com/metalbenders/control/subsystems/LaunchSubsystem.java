@@ -15,6 +15,7 @@ import static com.metalbenders.constants.Constants.LAUNCHER_VELOCITY_PID;
 import static com.metalbenders.constants.Constants.LaunchGateState;
 import static com.metalbenders.constants.Constants.LaunchGateState.CLOSED;
 import static com.metalbenders.constants.Constants.OpModeType;
+import static com.metalbenders.constants.VelocityLookupTable.AUTONOMOUS;
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_USING_ENCODER;
 
 @Config
@@ -44,11 +45,11 @@ public class LaunchSubsystem extends SubsystemBase {
         this.launcher.setMode(RUN_USING_ENCODER);
         this.launcher.setPIDFCoefficients(RUN_USING_ENCODER, new PIDFCoefficients(
                 LAUNCHER_VELOCITY_PID.p, LAUNCHER_VELOCITY_PID.i, LAUNCHER_VELOCITY_PID.d, LAUNCHER_VELOCITY_PID.f));
-//        if (opModeType == OpModeType.AUTO) {
-//            targetLaunchVelocity = AUTONOMOUS;
-//        } else {
+        if (opModeType == OpModeType.AUTO) {
+            targetLaunchVelocity = AUTONOMOUS;
+        } else {
             targetLaunchVelocity = VelocityLookupTable.getTargetVelocity(0.0);
-//        }
+        }
     }
 
     public void setLaunchGateState(LaunchGateState launchGateState) {

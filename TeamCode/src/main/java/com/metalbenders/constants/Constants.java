@@ -10,7 +10,7 @@ public class Constants {
     /*LAUNCHER CONSTANTS*/
     public static final long LAUNCH_GATE_POSITION_DELAY_MILLI = 125;
     public static final PIDFCoefficients LAUNCHER_VELOCITY_PID = new PIDFCoefficients(115, 0, 0, 15);
-    public static final long TIME_TO_WAIT_TO_SHOOT_BEFORE_KICK = 600;
+    public static final long TIME_TO_WAIT_TO_SHOOT_BEFORE_KICK = 800;
     /*HUSKY LENS CONSTANTS*/
     public static final int POLLEN_BLOCK_ID = 1;
     public static final int BLUE_NECTAR_BLOCK_ID = 2;
@@ -26,7 +26,7 @@ public class Constants {
     public static final double FLOWER_DISTANCE_TO_BACKUP_WHEN_COLLECTING = 5.0;
     public static final double FLOWER_COLLECT_OSCILLATION_HEADING_VARIATION = Math.toRadians(8.0);
     public static final long MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER = 200;
-    public static final double AUTO_SPEED_MULTIPLIER = 0.85;
+    public static final double AUTO_SPEED_MULTIPLIER = 1.0;
     public static final long AUTO_PARK_OVERRIDE_DELAY_MILLIS = 25000;
     public static final long MAX_TIME_TO_COMPARE_TAG_DETECTIONS = 500;
     public static final double MIN_HEIGHT_DIFFERENCE_TO_DETECT_TRANSITION = 0.000254; //0.5 inches in meters
@@ -58,7 +58,7 @@ public class Constants {
     }
 
     public enum IntakeState {
-        SHOOT(1000),
+        SHOOT(850),
         INTAKE(2400),
         REVERSE(-1500),
         STOP(0);
@@ -91,8 +91,8 @@ public class Constants {
     }
 
     public enum FlowerToolState {
-        UP(0.75, 0.25),
-        DOWN(0.25, 0.75);
+        UP(0.75, 0.30),
+        DOWN(0.26, 0.78);
 
         private final double rightPosition;
         private final double leftPosition;

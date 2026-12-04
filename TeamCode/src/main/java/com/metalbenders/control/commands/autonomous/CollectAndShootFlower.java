@@ -41,17 +41,16 @@ public class CollectAndShootFlower extends SequentialCommandGroup {
             Constants.WaypointSeriesType waypointSeriesType,
             Constants.AutoChallengeType autoChallengeType) {
         super (
+                new DriveToTargetFieldSide(
+                        robot,
+                        getFlowerFieldSide(autoChallengeType, allianceColor),
+                        allianceColor,
+                        waypointSeriesType),
                 new ConditionalCommand(
                         new DriveToPosition(robot, PRE_HIVE_SIDE_FLOWER.getPose(allianceColor)),
                         new InstantCommand(),
                         () -> autoChallengeType == AutoChallengeType.HIVE_SIDE_FLOWER),
-                new ParallelCommandGroup(
-                        new DriveToTargetFieldSide(
-                                robot,
-                                getFlowerFieldSide(autoChallengeType, allianceColor),
-                                allianceColor,
-                                waypointSeriesType),
-                        new SetFlowerToolState(robot, DOWN)),
+                new SetFlowerToolState(robot, DOWN),
                 new RunIntake(robot, INTAKE),
                 collectFromFLower(robot, autoChallengeType, allianceColor),
                 new StopIntake(robot),

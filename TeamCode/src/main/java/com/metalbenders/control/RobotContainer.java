@@ -77,8 +77,8 @@ public class RobotContainer {
             huskyLens = new HuskyLensSubsystem(hardwareMap, telemetry, allianceColor);
         } else {
             turret.setDefaultCommand(new UpdateTurret(this));
+            launch.setDefaultCommand(new UpdateLauncher(this));
         }
-        launch.setDefaultCommand(new UpdateLauncher(this));
         initialized = true;
         checkHealth();
     }

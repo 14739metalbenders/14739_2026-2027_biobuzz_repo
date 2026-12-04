@@ -11,7 +11,7 @@ public enum FieldSide {
     AUDIENCE;
 
     private static FieldSide getParkFieldSide(Constants.AllianceColor allianceColor) {
-        return getStartingHiveCellFieldSide(allianceColor);
+        return getStartingHiveCellFieldSide(allianceColor).getOppositeSide();
     }
 
     private static FieldSide getHiveSideFlowerFieldSide(Constants.AllianceColor allianceColor) {
