@@ -7,6 +7,8 @@ import com.metalbenders.constants.FieldLocation;
 import com.metalbenders.constants.FieldSide;
 import com.metalbenders.control.RobotContainer;
 
+import static com.metalbenders.constants.Constants.MIN_MILLIS_TO_WAIT_BEFORE_SHOOTING_PRELOAD;
+
 public class ShootPreload extends SequentialCommandGroup {
 
     public ShootPreload(
@@ -23,7 +25,7 @@ public class ShootPreload extends SequentialCommandGroup {
         if (waitToShoot) {
             addCommands(new WaitForHiveSwitch(robot, () -> FieldSide.getCurrentFieldSide(robot.getDrive().getCurrentPose())));
         } else {
-            addCommands(new WaitCommand(1000));
+            addCommands(new WaitCommand(MIN_MILLIS_TO_WAIT_BEFORE_SHOOTING_PRELOAD));
         }
         //drive to the launch location and shoot
         addCommands(

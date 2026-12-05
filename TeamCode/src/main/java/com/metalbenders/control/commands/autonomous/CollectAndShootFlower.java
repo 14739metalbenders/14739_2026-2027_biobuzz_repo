@@ -2,7 +2,6 @@ package com.metalbenders.control.commands.autonomous;
 
 import com.arcrobotics.ftclib.command.ConditionalCommand;
 import com.arcrobotics.ftclib.command.InstantCommand;
-import com.arcrobotics.ftclib.command.ParallelCommandGroup;
 import com.arcrobotics.ftclib.command.ParallelRaceGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
@@ -10,7 +9,6 @@ import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.metalbenders.constants.Constants;
 import com.metalbenders.constants.FieldSide;
 import com.metalbenders.control.commands.RaceSafeSequentialCommandGroup;
-import com.metalbenders.control.commands.drive.Drive;
 import com.metalbenders.control.commands.flowertool.SetFlowerToolState;
 import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
@@ -61,7 +59,7 @@ public class CollectAndShootFlower extends SequentialCommandGroup {
                 new SetFlowerToolState(robot, UP));
     }
 
-    private static SequentialCommandGroup collectFromFLower(
+    public static SequentialCommandGroup collectFromFLower(
             RobotContainer robot,
             AutoChallengeType autoChallengeType,
             AllianceColor allianceColor) {

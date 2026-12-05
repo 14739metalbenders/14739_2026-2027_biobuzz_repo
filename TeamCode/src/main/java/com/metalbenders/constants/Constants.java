@@ -16,7 +16,9 @@ public class Constants {
     public static final int BLUE_NECTAR_BLOCK_ID = 2;
     public static final int RED_NECTAR_BLOCK_ID = 3;
     /*AUTO CONSTANTS*/
-    public static final long MILLIS_TO_WAIT_FOR_HIVE_SWITCH = 5000;
+    public static final long MIN_MILLIS_TO_WAIT_BEFORE_SHOOTING_PRELOAD = 1000;
+    public static final long MAX_MILLIS_TO_WAIT_FOR_HIVE_SWITCH = 5000;
+    public static final long MILLIS_TO_WAIT_FOR_AFTER_HIVE_SWITCH = 1000;
     public static final long MILLIS_TO_WAIT_FOR_GARDEN_TRAVEL = 2000;
     public static final long MILLIS_TO_WAIT_FOR_GARDEN_INTAKE = 1000;
     public static final long MILLIS_TO_WAIT_FOR_FLOWER_INTAKE = 500;

@@ -36,6 +36,10 @@ public class Auto extends Base {
     @Override
     public void initialize() {
         super.initialize();
+        autoCommands = buildAutoCommands();
+    }
+
+    protected SequentialCommandGroup buildAutoCommands() {
         SequentialCommandGroup commands = new RaceSafeSequentialCommandGroup();
         for (Constants.AutoChallengeType autoChallengeType : autoStrategy) {
             switch (autoChallengeType) {
@@ -52,11 +56,7 @@ public class Auto extends Base {
                     break;
             }
         }
-        if (autoStrategy.contains(PARK)) {
-            autoCommands = addParkOverride(commands);
-        } else {
-            autoCommands = commands;
-        }
+        return autoStrategy.contains(PARK) ? addParkOverride(commands) : commands;
     }
 
     @Override
@@ -95,7 +95,7 @@ public class Auto extends Base {
                         autoChallengeType));
     }
 
-    private SequentialCommandGroup addParkOverride(SequentialCommandGroup commands) {
+    protected SequentialCommandGroup addParkOverride(SequentialCommandGroup commands) {
         return new SequentialCommandGroup(
                 new ParallelRaceGroup(
                         commands,
