@@ -28,7 +28,7 @@ public class Constants {
     public static final double FLOWER_DISTANCE_TO_BACKUP_WHEN_COLLECTING = 5.0;
     public static final double FLOWER_COLLECT_OSCILLATION_HEADING_VARIATION = Math.toRadians(8.0);
     public static final long MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER = 200;
-    public static final double AUTO_SPEED_MULTIPLIER = 1.0;
+    public static final double AUTO_SPEED_MULTIPLIER = 0.85;
     public static final long AUTO_PARK_OVERRIDE_DELAY_MILLIS = 25000;
     public static final long MAX_TIME_TO_COMPARE_TAG_DETECTIONS = 500;
     public static final double MIN_HEIGHT_DIFFERENCE_TO_DETECT_TRANSITION = 0.000254; //0.5 inches in meters

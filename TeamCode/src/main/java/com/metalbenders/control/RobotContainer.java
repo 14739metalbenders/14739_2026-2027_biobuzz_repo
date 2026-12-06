@@ -114,8 +114,8 @@ public class RobotContainer {
             boolean hiveDetected, boolean launcherAtTarget, double aimError, boolean allIntakeStagesTriggered) {
         return hiveDetected
                 && launcherAtTarget
-                && TurretController.isWithinAimDeadband(aimError)
-                && allIntakeStagesTriggered;
+                && TurretController.isWithinAimDeadband(aimError);
+//                && allIntakeStagesTriggered;
     }
 
     /** Tears down all subsystems that were created. */

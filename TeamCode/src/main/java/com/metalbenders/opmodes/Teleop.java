@@ -1,5 +1,6 @@
 package com.metalbenders.opmodes;
 
+import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.button.Trigger;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
@@ -51,6 +52,14 @@ public class Teleop extends Base {
                                 new SetLaunchGateState(robot, CLOSED),
                                 new RunIntake(robot, INTAKE)))
                 .whenInactive(new StopIntake(robot));
+
+        //MANUAL TURRET ANGLE
+//        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
+//                .whenPressed(new InstantCommand(() -> robot.getTurret().setTargetAngle(-70)));
+//        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
+//                .whenPressed(new InstantCommand(() -> robot.getTurret().setTargetAngle(70)));
+//        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+//                .whenPressed(new InstantCommand(() -> robot.getTurret().setTargetAngle(0)));
 
         //SHOOT
         Trigger rightTrigger = new Trigger(() -> driverGamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.2);
