@@ -1,6 +1,5 @@
 package com.metalbenders.opmodes;
 
-import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.button.Trigger;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
@@ -11,6 +10,7 @@ import com.metalbenders.control.commands.shoot.StartShooting;
 import com.metalbenders.control.commands.shoot.StopShooting;
 import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
+import com.metalbenders.control.commands.turret.ManualTurretUpdate;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import static com.metalbenders.constants.Constants.FlowerToolState.DOWN;
@@ -54,12 +54,12 @@ public class Teleop extends Base {
                 .whenInactive(new StopIntake(robot));
 
         //MANUAL TURRET ANGLE
-//        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
-//                .whenPressed(new InstantCommand(() -> robot.getTurret().setTargetAngle(-70)));
-//        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
-//                .whenPressed(new InstantCommand(() -> robot.getTurret().setTargetAngle(70)));
-//        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
-//                .whenPressed(new InstantCommand(() -> robot.getTurret().setTargetAngle(0)));
+        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
+                .whenPressed(new ManualTurretUpdate(robot, -70));
+        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
+                .whenPressed(new ManualTurretUpdate(robot, 70));
+        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+                .whenPressed(new ManualTurretUpdate(robot, 0));
 
         //SHOOT
         Trigger rightTrigger = new Trigger(() -> driverGamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.2);

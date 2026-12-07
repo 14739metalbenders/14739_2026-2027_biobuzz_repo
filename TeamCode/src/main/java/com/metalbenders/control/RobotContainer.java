@@ -5,7 +5,7 @@ import com.metalbenders.constants.Constants.AllianceColor;
 import com.metalbenders.constants.Constants.OpModeType;
 import com.metalbenders.constants.FieldSide;
 import com.metalbenders.control.commands.launcher.UpdateLauncher;
-import com.metalbenders.control.commands.turret.UpdateTurret;
+import com.metalbenders.control.commands.turret.AutoUpdateTurret;
 import com.metalbenders.control.subsystems.DriveSubsystem;
 import com.metalbenders.control.subsystems.FlowerToolSubsystem;
 import com.metalbenders.control.subsystems.HuskyLensSubsystem;
@@ -76,7 +76,7 @@ public class RobotContainer {
             lidar = new LidarSubsystem(hardwareMap, telemetry);
             huskyLens = new HuskyLensSubsystem(hardwareMap, telemetry, allianceColor);
         } else {
-            turret.setDefaultCommand(new UpdateTurret(this));
+            turret.setDefaultCommand(new AutoUpdateTurret(this));
             launch.setDefaultCommand(new UpdateLauncher(this));
         }
         initialized = true;

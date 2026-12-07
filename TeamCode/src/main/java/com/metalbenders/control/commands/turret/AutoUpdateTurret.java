@@ -7,14 +7,14 @@ import com.metalbenders.control.subsystems.LimelightSubsystem;
 import com.metalbenders.control.subsystems.TurretSubsystem;
 import com.metalbenders.control.RobotContainer;
 
-public class UpdateTurret extends CommandBase {
+public class AutoUpdateTurret extends CommandBase {
 
     private final TurretSubsystem turretSubsystem;
     private final LimelightSubsystem limelightSubsystem;
     private final DriveSubsystem driveSubsystem;
     private final LaunchSubsystem launchSubsystem;
 
-    public UpdateTurret(RobotContainer robot) {
+    public AutoUpdateTurret(RobotContainer robot) {
         this.turretSubsystem = robot.getTurret();
         this.limelightSubsystem = robot.getLimelight();
         this.driveSubsystem = robot.getDrive();

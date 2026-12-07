@@ -59,9 +59,18 @@ public class TurretSubsystem extends SubsystemBase {
     }
 
     /** Manually sets the turret target angle in degrees; a later Limelight update may override it. */
-//    public void setTargetAngle(double angleDegrees) {
-//        turretController.setTargetAngle(angleDegrees);
-//    }
+    public void setTargetAngle(double angleDegrees) {
+        turretController.setTargetAngle(angleDegrees);
+    }
+
+    /** Runs one PID cycle toward the current target without reading the Limelight. */
+    public void driveToTarget() {
+        turretController.update();
+    }
+
+    public void stopTurret() {
+        turretMotor.setPower(0);
+    }
 
     private double getTurretEncoderFixed() {
         return ((turretEncoder.getAngleDeg(true) * 2) - 196.8);
