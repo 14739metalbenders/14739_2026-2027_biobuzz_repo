@@ -27,6 +27,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  * passing each individual subsystem.
  */
 public class RobotContainer {
+    /** Maximum limelight tag distance (inches) at which a shot is considered in range. */
+    public static final double MAX_SHOOT_DISTANCE_INCHES = 85;
 
     private final HardwareMap hardwareMap;
     private final Telemetry telemetry;
@@ -75,10 +77,10 @@ public class RobotContainer {
         if (opModeType == OpModeType.AUTO) {
             lidar = new LidarSubsystem(hardwareMap, telemetry);
             huskyLens = new HuskyLensSubsystem(hardwareMap, telemetry, allianceColor);
-        } else {
-            turret.setDefaultCommand(new AutoUpdateTurret(this));
-            launch.setDefaultCommand(new UpdateLauncher(this));
         }
+        turret.setDefaultCommand(new AutoUpdateTurret(this));
+        launch.setDefaultCommand(new UpdateLauncher(this));
+
         initialized = true;
         checkHealth();
     }
@@ -101,18 +103,29 @@ public class RobotContainer {
         lighting.setCurrentAnimation(ok
                 ? Constants.IndicatorAnimationEnum.SOLID
                 : Constants.IndicatorAnimationEnum.BLINK);
+        boolean withinShootRange = isWithinShootRange(
+                limelight.getTargetDistance() * Constants.CONVERT_METERS_TO_INCHES);
         boolean readyToShoot = isShotReady(
                 limelight.isHiveDetected(),
                 launch.isAtTargetVelocity(),
                 limelight.getAimError(),
-                intake.allStagesTriggered());
-        lighting.updateShotReadiness(readyToShoot, intake.allStagesTriggered());
+                intake.allStagesTriggered(),
+                withinShootRange);
+        lighting.updateShotReadiness(readyToShoot, intake.allStagesTriggered(), withinShootRange);
+        telemetry.addData("Within Shoot Range", withinShootRange);
         telemetry.addData("Ready To Shoot", readyToShoot);
     }
 
+    /** @return true if the tag distance (inches) is valid and under {@link #MAX_SHOOT_DISTANCE_INCHES}. */
+    public static boolean isWithinShootRange(double tagDistanceInches) {
+        return tagDistanceInches > 0 && tagDistanceInches < MAX_SHOOT_DISTANCE_INCHES;
+    }
+
     public static boolean isShotReady(
-            boolean hiveDetected, boolean launcherAtTarget, double aimError, boolean allIntakeStagesTriggered) {
-        return hiveDetected
+            boolean hiveDetected, boolean launcherAtTarget, double aimError, boolean allIntakeStagesTriggered,
+            boolean withinShootRange) {
+        return withinShootRange
+                && hiveDetected
                 && launcherAtTarget
                 && TurretController.isWithinAimDeadband(aimError);
 //                && allIntakeStagesTriggered;

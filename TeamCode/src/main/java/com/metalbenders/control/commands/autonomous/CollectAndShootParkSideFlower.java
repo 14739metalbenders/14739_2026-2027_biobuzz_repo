@@ -31,9 +31,9 @@ import static com.metalbenders.constants.FieldLocation.HIVE_SIDE_FLOWER;
 import static com.metalbenders.constants.FieldLocation.PARK_SIDE_FLOWER;
 import static com.metalbenders.constants.FieldLocation.PRE_HIVE_SIDE_FLOWER;
 
-public class CollectAndShootFlower extends SequentialCommandGroup {
+public class CollectAndShootParkSideFlower extends SequentialCommandGroup {
 
-    public CollectAndShootFlower(
+    public CollectAndShootParkSideFlower(
             RobotContainer robot,
             Constants.AllianceColor allianceColor,
             Constants.WaypointSeriesType waypointSeriesType,

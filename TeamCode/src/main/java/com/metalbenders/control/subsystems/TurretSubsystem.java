@@ -39,7 +39,7 @@ public class TurretSubsystem extends SubsystemBase {
         this.turretMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         this.turretEncoder = hardwareMap.get(AS5600.class, "turretEncoder");
         setTurretEncoderToMotorEncoderOffset();
-        this.turretController = new EncoderTurretController(turretMotor, 7.4119, (int) turretMotorEncoderZero, -90.0, 90.0);
+        this.turretController = new EncoderTurretController(turretMotor, 7.4119, (int) turretMotorEncoderZero, -170.0, 90.0);
     }
 
     public void updateTurretPosition(

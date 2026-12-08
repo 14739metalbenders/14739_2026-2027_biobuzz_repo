@@ -11,6 +11,18 @@ import static org.junit.Assert.assertEquals;
 
 public class LightingSubsystemTest {
     @Test
+    public void showsWhiteOutsideShootRangeEvenWhenReady() {
+        SubsystemTestHardware hardware = new SubsystemTestHardware();
+        LightingSubsystem lighting = new LightingSubsystem(hardware.servo, hardware.telemetry,
+                Constants.AllianceColor.RED, new SubsystemTestHardware.AnimationTimer());
+
+        lighting.updateShotReadiness(true, true, false);
+        assertEquals(Constants.IndicatorLedEnum.WHITE.getLedValue(), hardware.servoPosition, 0);
+        lighting.updateShotReadiness(true, true, true);
+        assertEquals(GREEN.getLedValue(), hardware.servoPosition, 0);
+    }
+
+    @Test
     public void restoresEachAllianceColorWhenReadinessIsLostOrAShotCompletes() {
         for (Constants.AllianceColor alliance : Constants.AllianceColor.values()) {
             SubsystemTestHardware hardware = new SubsystemTestHardware();

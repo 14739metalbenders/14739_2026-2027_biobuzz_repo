@@ -13,7 +13,6 @@ import com.metalbenders.util.AutonomousStorage;
 import com.metalbenders.util.ConfigFileUtil;
 import com.pedropathing.math.Pose;
 
-import static com.metalbenders.constants.Constants.DEFAULT_POSE;
 import static com.metalbenders.constants.Constants.OpModeType.AUTO;
 
 public abstract class Base extends CommandOpMode {
@@ -35,6 +34,15 @@ public abstract class Base extends CommandOpMode {
         robot = new RobotContainer(hardwareMap, telemetry, getOpModeType(), allianceColor,
                 getStartingPose(), getStartingActiveHiveCellFieldSide());
         robot.initialize();
+    }
+
+    @Override
+    public void waitForStart() {
+        super.waitForStart();
+        if (getOpModeType() == Constants.OpModeType.TELEOP && !isStopRequested()) {
+            // Runs once, after start is pressed; auto data was loaded in initialize() and is now stale.
+            AutonomousStorage.clear();
+        }
     }
 
     @Override
@@ -76,8 +84,8 @@ public abstract class Base extends CommandOpMode {
     public void reset() {
         if (getOpModeType() == AUTO) {
             //Store the end pose and alliance color for use in teleop
-            AutonomousStorage.endPose = robot.getDrive().getCurrentPose();
-            AutonomousStorage.currentActiveHiveSide = robot.getLimelight().getActiveHiveCellFieldSide();
+            AutonomousStorage.saveEndPose(robot.getDrive().getCurrentPose(), allianceColor);
+            AutonomousStorage.saveActiveHiveSide(robot.getLimelight().getActiveHiveCellFieldSide());
         }
         robot.teardown();
         super.reset();
@@ -97,7 +105,13 @@ public abstract class Base extends CommandOpMode {
                             FieldSide.getRobotStartingFieldSide(allianceColor, auto.startingOnActiveSide))
                     .getPose(allianceColor);
         }
-        return DEFAULT_POSE;
+        // Continue from where autonomous ended so field-centric heading stays correct.
+        Pose autoEndPose = AutonomousStorage.getEndPoseFor(allianceColor);
+        if (autoEndPose != null) {
+            return autoEndPose;
+        }
+        // No auto for this alliance has run, so use the alliance's default teleop pose.
+        return FieldLocation.TELEOP_DEFAULT.getPose(allianceColor);
     }
 
     private void initializeConfigurations() {
@@ -113,7 +127,7 @@ public abstract class Base extends CommandOpMode {
 
     public FieldSide getStartingActiveHiveCellFieldSide() {
         if (getOpModeType() == Constants.OpModeType.TELEOP) {
-            return AutonomousStorage.currentActiveHiveSide;
+            return AutonomousStorage.getActiveHiveSideFor(allianceColor);
         }
         return FieldSide.getStartingHiveCellFieldSide(allianceColor);
     }

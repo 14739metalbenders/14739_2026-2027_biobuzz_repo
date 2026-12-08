@@ -72,6 +72,12 @@ public class DriveSubsystem extends SubsystemBase {
         }
     }
 
+    /** Re-zeros heading (radians) while keeping the current X/Y. */
+    public void resetHeading(double headingRadians) {
+        Pose current = follower.pose();
+        setPose(new Pose(current.x(), current.y(), headingRadians));
+    }
+
     public Twist getCurrentTwist() {
         return follower.twist();
     }

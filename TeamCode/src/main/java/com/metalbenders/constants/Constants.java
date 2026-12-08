@@ -1,11 +1,9 @@
 package com.metalbenders.constants;
 
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 public class Constants {
 
-    public static final Pose DEFAULT_POSE = new Pose(0, 0, Math.toRadians(90));
     public static final double CONVERT_METERS_TO_INCHES = 39.3701;
     /*LAUNCHER CONSTANTS*/
     public static final long LAUNCH_GATE_POSITION_DELAY_MILLI = 125;

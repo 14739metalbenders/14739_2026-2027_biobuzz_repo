@@ -16,6 +16,25 @@ public class ShotReadinessTest {
         TurretController.AIM_DEADBAND = originalDeadband;
     }
 
+    private static boolean isShotReady(boolean hive, boolean atVelocity, double aimError, boolean intakeFull) {
+        return RobotContainer.isShotReady(hive, atVelocity, aimError, intakeFull, true);
+    }
+
+    @Test
+    public void notReadyOutsideShootRangeRegardlessOfOtherConditions() {
+        TurretController.AIM_DEADBAND = 2;
+        assertTrue(RobotContainer.isShotReady(true, true, 0, true, true));
+        assertFalse(RobotContainer.isShotReady(true, true, 0, true, false));
+    }
+
+    @Test
+    public void shootRangeRequiresValidDistanceUnder85Inches() {
+        assertTrue(RobotContainer.isWithinShootRange(84.9));
+        assertFalse(RobotContainer.isWithinShootRange(85));
+        assertFalse(RobotContainer.isWithinShootRange(120));
+        assertFalse(RobotContainer.isWithinShootRange(0));
+    }
+
     @Test
     public void requiresTargetVelocityAlignmentAndIntakeStagesTogether() {
         TurretController.AIM_DEADBAND = 2;
@@ -23,12 +42,12 @@ public class ShotReadinessTest {
             for (boolean atVelocity : new boolean[]{false, true}) {
                 for (boolean intakeFull : new boolean[]{false, true}) {
                     if (targetVisible && atVelocity && intakeFull) {
-                        assertTrue(RobotContainer.isShotReady(targetVisible, atVelocity, 0, intakeFull));
+                        assertTrue(isShotReady(targetVisible, atVelocity, 0, intakeFull));
                     } else {
-                        assertFalse(RobotContainer.isShotReady(targetVisible, atVelocity, 0, intakeFull));
+                        assertFalse(isShotReady(targetVisible, atVelocity, 0, intakeFull));
                     }
-                    assertFalse(RobotContainer.isShotReady(targetVisible, atVelocity, 3, intakeFull));
-                    assertFalse(RobotContainer.isShotReady(targetVisible, atVelocity, -3, intakeFull));
+                    assertFalse(isShotReady(targetVisible, atVelocity, 3, intakeFull));
+                    assertFalse(isShotReady(targetVisible, atVelocity, -3, intakeFull));
                 }
             }
         }
@@ -37,33 +56,33 @@ public class ShotReadinessTest {
     @Test
     public void notReadyWhenIntakeStagesNotAllTriggered() {
         TurretController.AIM_DEADBAND = 2;
-        assertFalse(RobotContainer.isShotReady(true, true, 0, false));
+        assertFalse(isShotReady(true, true, 0, false));
     }
 
     @Test
     public void usesTheExistingStrictConfigurableDeadbandInBothDirections() {
         TurretController.AIM_DEADBAND = 2;
-        assertTrue(RobotContainer.isShotReady(true, true, 1.999, true));
-        assertTrue(RobotContainer.isShotReady(true, true, -1.999, true));
-        assertFalse(RobotContainer.isShotReady(true, true, 2, true));
-        assertFalse(RobotContainer.isShotReady(true, true, -2, true));
-        assertFalse(RobotContainer.isShotReady(true, true, 2.001, true));
-        assertFalse(RobotContainer.isShotReady(true, true, -2.001, true));
+        assertTrue(isShotReady(true, true, 1.999, true));
+        assertTrue(isShotReady(true, true, -1.999, true));
+        assertFalse(isShotReady(true, true, 2, true));
+        assertFalse(isShotReady(true, true, -2, true));
+        assertFalse(isShotReady(true, true, 2.001, true));
+        assertFalse(isShotReady(true, true, -2.001, true));
         TurretController.AIM_DEADBAND = 3;
-        assertTrue(RobotContainer.isShotReady(true, true, 2.5, true));
-        assertTrue(RobotContainer.isShotReady(true, true, -2.5, true));
+        assertTrue(isShotReady(true, true, 2.5, true));
+        assertTrue(isShotReady(true, true, -2.5, true));
     }
 
     @Test
     public void invalidAimInputsNeverIndicateReadiness() {
         for (double invalid : new double[]{Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
-            assertFalse(RobotContainer.isShotReady(true, true, invalid, true));
+            assertFalse(isShotReady(true, true, invalid, true));
             TurretController.AIM_DEADBAND = invalid;
-            assertFalse(RobotContainer.isShotReady(true, true, 0, true));
+            assertFalse(isShotReady(true, true, 0, true));
         }
         TurretController.AIM_DEADBAND = 0;
-        assertFalse(RobotContainer.isShotReady(true, true, 0, true));
+        assertFalse(isShotReady(true, true, 0, true));
         TurretController.AIM_DEADBAND = -1;
-        assertFalse(RobotContainer.isShotReady(true, true, 0, true));
+        assertFalse(isShotReady(true, true, 0, true));
     }
 }

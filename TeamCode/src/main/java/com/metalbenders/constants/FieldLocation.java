@@ -17,6 +17,9 @@ public enum FieldLocation {
             new Pose(57.75, 57, Math.toRadians(270)), Symmetry.MIRROR_X),
     PARK(
             new Pose(10, 92, Math.toRadians(0)), Symmetry.ROTATE_180),
+    //Teleop fallback when no auto pose is available: field center, heading 0 (red) / 180 (blue)
+    TELEOP_DEFAULT(
+            new Pose(72, 72, Math.toRadians(0)), Symmetry.ROTATE_180),
     //SCORE_SIDE specific locations
     SCORE_SIDE_START_POSE(
             new Pose(57.75, 137, Math.toRadians(270)), Symmetry.MIRROR_X),

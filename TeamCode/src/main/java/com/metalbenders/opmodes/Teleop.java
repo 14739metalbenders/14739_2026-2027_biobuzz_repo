@@ -1,6 +1,8 @@
 package com.metalbenders.opmodes;
 
+import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
+import com.metalbenders.constants.FieldLocation;
 import com.arcrobotics.ftclib.command.button.Trigger;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.metalbenders.control.commands.drive.Drive;
@@ -55,11 +57,18 @@ public class Teleop extends Base {
 
         //MANUAL TURRET ANGLE
         driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
-                .whenPressed(new ManualTurretUpdate(robot, -70));
-        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
                 .whenPressed(new ManualTurretUpdate(robot, 70));
+        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
+                .whenPressed(new ManualTurretUpdate(robot, -70));
         driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
                 .whenPressed(new ManualTurretUpdate(robot, 0));
+        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
+                .whenPressed(new ManualTurretUpdate(robot, -170));
+
+        //RESET HEADING: face the robot away from the driver (red 0, blue 180) and press Back
+        driverGamepad.getGamepadButton(GamepadKeys.Button.BACK)
+                .whenPressed(new InstantCommand(() -> robot.getDrive().resetHeading(
+                        FieldLocation.TELEOP_DEFAULT.getPose(allianceColor).heading())));
 
         //SHOOT
         Trigger rightTrigger = new Trigger(() -> driverGamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.2);

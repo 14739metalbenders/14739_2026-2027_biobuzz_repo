@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-@Disabled
+//@Disabled
 @TeleOp(name = "AS5600 i2c Test", group = "Sensors")
 public class AS5600Test extends LinearOpMode {
 

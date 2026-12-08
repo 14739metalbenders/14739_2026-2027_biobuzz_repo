@@ -7,18 +7,17 @@ public class VelocityLookupTable {
 
     // Map Horizontal Distance -> Motor Encoder Velocity
     private static final TreeMap<Double, Double> velocityTable = new TreeMap<>();
-    private static final double MIN_SPEED = 1125.0;
-    public static final double AUTONOMOUS = 1085.0;
+    private static final double MIN_SPEED = 1110.0;
+    public static final double AUTONOMOUS = 1005.0;
 
     static {
-        velocityTable.put(30.0, MIN_SPEED);
-        velocityTable.put(34.0, 1125.0);
-        velocityTable.put(36.0, 1065.0);
-        velocityTable.put(38.0, 1085.0);
-        velocityTable.put(40.0, 1085.0);
-        velocityTable.put(42.0, 1085.0);
-        velocityTable.put(60.0, 1185.0);
-        velocityTable.put(64.0, 1205.0);
+        velocityTable.put(54.0, MIN_SPEED);
+        velocityTable.put(56.0, 1060.0);
+        velocityTable.put(58.0, 1090.0);
+        velocityTable.put(62.0, 1080.0);
+        velocityTable.put(66.0, 1100.0);
+        velocityTable.put(83.0, 1150.0);
+
     }
 
     /**

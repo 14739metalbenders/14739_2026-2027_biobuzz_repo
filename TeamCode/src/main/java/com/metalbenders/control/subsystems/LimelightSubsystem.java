@@ -83,7 +83,9 @@ public class LimelightSubsystem extends SubsystemBase {
         telemetry.addLine(this.getClass().getSimpleName());
         telemetry.addLine("--------------------------------");
         telemetry.addData("Limelight State", limelightState);
-        telemetry.addData("Target Distance (in)", tagDistance * CONVERT_METERS_TO_INCHES);
+        if (tagDistance > 0) {
+            telemetry.addData("Target Distance (in)", tagDistance * CONVERT_METERS_TO_INCHES);
+        }
         telemetry.addData("Aim Error (deg)", aimError);
         telemetry.addData("Hive State", hiveState);
         telemetry.addLine();
@@ -164,7 +166,8 @@ public class LimelightSubsystem extends SubsystemBase {
             }
 
             if (hasDistance) {
-                sumDist[cell] += dist;
+                sumDist[cell] += calculateDistanceToTag(tag);
+//                sumDist[cell] += dist;
                 distanceCount[cell]++;
             }
             sumTx[cell] += bearing;
@@ -207,6 +210,23 @@ public class LimelightSubsystem extends SubsystemBase {
         hiveDetected = true;
         tagDistance = distanceCount[best] > 0 ? (sumDist[best] / distanceCount[best]) : 0;
         aimError = sumTx[best] / count[best];
+    }
+
+    private double calculateDistanceToTag(FiducialResult tag) {
+        Pose3D targetPose = tag.getTargetPoseCameraSpace();
+
+        double x = targetPose.getPosition().x; // Left/right offset
+        double y = targetPose.getPosition().y; // Up/down offset
+        double z = targetPose.getPosition().z; // Forward distance straight out from lens
+
+        // 1. Straight-line 3D distance (in meters)
+        double distance3D = Math.sqrt(x * x + y * y + z * z);
+
+        // 2. Horizontal floor distance (ignoring height difference)
+//        double horizontalDistance = Math.hypot(x, z);
+
+        // Convert meters to inches if needed
+        return distance3D;// * 39.3701;
     }
 
     /**

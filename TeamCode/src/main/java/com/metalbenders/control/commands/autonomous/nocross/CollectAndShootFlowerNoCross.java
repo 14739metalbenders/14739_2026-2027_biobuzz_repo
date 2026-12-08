@@ -4,7 +4,7 @@ import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.metalbenders.constants.Constants;
 import com.metalbenders.constants.FieldSide;
 import com.metalbenders.control.RobotContainer;
-import com.metalbenders.control.commands.autonomous.CollectAndShootFlower;
+import com.metalbenders.control.commands.autonomous.CollectAndShootParkSideFlower;
 import com.metalbenders.control.commands.flowertool.SetFlowerToolState;
 import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
@@ -24,7 +24,7 @@ public class CollectAndShootFlowerNoCross extends SequentialCommandGroup {
         super(
                 new SetFlowerToolState(robot, DOWN),
                 new RunIntake(robot, INTAKE),
-                CollectAndShootFlower.collectFromFLower(robot, autoChallengeType, allianceColor),
+                CollectAndShootParkSideFlower.collectFromFLower(robot, autoChallengeType, allianceColor),
                 new StopIntake(robot),
                 new ShootNoCross(robot, allianceColor, fieldSide),
                 new SetFlowerToolState(robot, UP));

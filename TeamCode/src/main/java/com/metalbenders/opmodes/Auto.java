@@ -8,10 +8,11 @@ import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.metalbenders.constants.Constants;
 import com.metalbenders.control.commands.RaceSafeSequentialCommandGroup;
+import com.metalbenders.control.commands.autonomous.CollectAndShootHiveSideFlower;
 import com.metalbenders.control.commands.flowertool.SetFlowerToolState;
 import com.metalbenders.control.commands.launcher.SetLaunchGateState;
 import com.metalbenders.control.commands.autonomous.AutoPark;
-import com.metalbenders.control.commands.autonomous.CollectAndShootFlower;
+import com.metalbenders.control.commands.autonomous.CollectAndShootParkSideFlower;
 import com.metalbenders.control.commands.autonomous.CollectAndShootGarden;
 import com.metalbenders.control.commands.autonomous.ShootPreload;
 import com.metalbenders.control.commands.intake.StopIntake;
@@ -87,12 +88,21 @@ public class Auto extends Base {
     }
 
     private void addFlower(SequentialCommandGroup commands, Constants.AutoChallengeType autoChallengeType) {
-        commands.addCommands(
-                new CollectAndShootFlower(
-                        robot,
-                        allianceColor,
-                        waypointSeriesType,
-                        autoChallengeType));
+        if(autoChallengeType == Constants.AutoChallengeType.PARK_SIDE_FLOWER) {
+            commands.addCommands(
+                    new CollectAndShootParkSideFlower(
+                            robot,
+                            allianceColor,
+                            waypointSeriesType,
+                            autoChallengeType));
+        } else {
+            commands.addCommands(
+                    new CollectAndShootHiveSideFlower(
+                            robot,
+                            allianceColor,
+                            waypointSeriesType,
+                            autoChallengeType));
+        }
     }
 
     protected SequentialCommandGroup addParkOverride(SequentialCommandGroup commands) {
