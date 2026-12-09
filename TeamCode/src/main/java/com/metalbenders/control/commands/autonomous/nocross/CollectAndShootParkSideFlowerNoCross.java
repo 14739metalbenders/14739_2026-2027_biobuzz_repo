@@ -14,9 +14,9 @@ import static com.metalbenders.constants.Constants.FlowerToolState.UP;
 import static com.metalbenders.constants.Constants.IntakeState.INTAKE;
 
 /** Collects a flower on the robot's current side without ever crossing the field. */
-public class CollectAndShootFlowerNoCross extends SequentialCommandGroup {
+public class CollectAndShootParkSideFlowerNoCross extends SequentialCommandGroup {
 
-    public CollectAndShootFlowerNoCross(
+    public CollectAndShootParkSideFlowerNoCross(
             RobotContainer robot,
             Constants.AllianceColor allianceColor,
             Constants.AutoChallengeType autoChallengeType,
@@ -26,7 +26,7 @@ public class CollectAndShootFlowerNoCross extends SequentialCommandGroup {
                 new RunIntake(robot, INTAKE),
                 CollectAndShootParkSideFlower.collectFromFLower(robot, autoChallengeType, allianceColor),
                 new StopIntake(robot),
-                new ShootNoCross(robot, allianceColor, fieldSide),
+                new ShootNoCross(robot, allianceColor, fieldSide, true),
                 new SetFlowerToolState(robot, UP));
     }
 }

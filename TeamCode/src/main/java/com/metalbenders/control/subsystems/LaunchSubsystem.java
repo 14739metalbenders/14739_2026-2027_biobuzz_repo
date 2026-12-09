@@ -27,6 +27,7 @@ public class LaunchSubsystem extends SubsystemBase {
 //    private LaunchVelocity targetLaunchVelocity;
     private double targetLaunchVelocity;
     private LaunchGateState launchGateState;
+    private Runnable autoUpdater;
 
     public static double theVelocity = 0;
     /** Tolerance in the native units returned by VelocityLookupTable.getTargetVelocity(). */
@@ -83,8 +84,16 @@ public class LaunchSubsystem extends SubsystemBase {
                 && target > 0 && tolerance >= 0 && Math.abs(actual - target) <= tolerance;
     }
 
+    /** Sets work to run every loop from {@link #periodic()}, independent of command requirements. */
+    public void setAutoUpdater(Runnable autoUpdater) {
+        this.autoUpdater = autoUpdater;
+    }
+
     @Override
     public void periodic() {
+        if (autoUpdater != null) {
+            autoUpdater.run();
+        }
 //        launcher.setVelocity(targetLaunchVelocity.getVelocity());
 
         launcher.setVelocity(getTargetVelocity());

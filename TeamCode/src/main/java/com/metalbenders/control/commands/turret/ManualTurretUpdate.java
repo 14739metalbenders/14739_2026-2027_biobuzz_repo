@@ -18,6 +18,7 @@ public class ManualTurretUpdate extends CommandBase {
 
     @Override
     public void initialize() {
+        robot.getTurret().setManualControl(true);
         robot.getTurret().setTargetAngle(targetAngle);
     }
 
@@ -29,6 +30,7 @@ public class ManualTurretUpdate extends CommandBase {
     @Override
     public void end(boolean interrupted) {
         robot.getTurret().stopTurret();
+        robot.getTurret().setManualControl(false);
     }
 
     @Override

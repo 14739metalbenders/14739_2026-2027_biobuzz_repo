@@ -38,7 +38,7 @@ public class Teleop extends Base {
                 ));
 
         //REVERSE INTAKE
-        driverGamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+        driverGamepad.getGamepadButton(GamepadKeys.Button.A)
                 .whileActiveOnce(new RunIntake(robot, REVERSE))
                 .whenInactive(new StopIntake(robot));
 
@@ -57,10 +57,10 @@ public class Teleop extends Base {
 
         //MANUAL TURRET ANGLE
         driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
-                .whenPressed(new ManualTurretUpdate(robot, 70));
+                .whenPressed(new ManualTurretUpdate(robot, 90));
         driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
-                .whenPressed(new ManualTurretUpdate(robot, -70));
-        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+                .whenPressed(new ManualTurretUpdate(robot, -90));
+        driverGamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
                 .whenPressed(new ManualTurretUpdate(robot, 0));
         driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
                 .whenPressed(new ManualTurretUpdate(robot, -170));

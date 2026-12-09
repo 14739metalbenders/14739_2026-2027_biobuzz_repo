@@ -29,7 +29,7 @@ public class ShootPreload extends SequentialCommandGroup {
         }
         //drive to the launch location and shoot
         if (!startingOnInactiveSide) {
-            addCommands(new AutoShoot(robot));
+            addCommands(new AutoShoot(robot, true));
         } else {
             addCommands(
                     new DriveToLaunchAndShoot(

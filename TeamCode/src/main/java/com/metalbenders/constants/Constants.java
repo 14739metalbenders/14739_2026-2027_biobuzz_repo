@@ -58,9 +58,9 @@ public class Constants {
     }
 
     public enum IntakeState {
-        SHOOT(850),
+        SHOOT(1050),
         INTAKE(2400),
-        REVERSE(-1500),
+        REVERSE(-2400),
         STOP(0);
 
         private final double targetVelocity;

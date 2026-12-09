@@ -96,9 +96,13 @@ public enum FieldLocation {
 
     private enum Symmetry {
         MIRROR_X,
-        ROTATE_180;
+        ROTATE_180,
+        NONE;
 
         private Pose apply(Pose pose) {
+            if (this == NONE) {
+                return pose;
+            }
             double heading = this == MIRROR_X ? Math.PI - pose.heading() : pose.heading() + Math.PI;
             double fullTurn = 2 * Math.PI;
             heading = ((heading % fullTurn) + fullTurn) % fullTurn;

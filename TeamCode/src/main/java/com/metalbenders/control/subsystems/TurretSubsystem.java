@@ -26,6 +26,8 @@ public class TurretSubsystem extends SubsystemBase {
     private double targetBearing = 0;
     private double turretPower = 0;
     private double turretAngle = 0;
+    private Runnable autoUpdater;
+    private volatile boolean manualControl = false;
 
 
     public TurretSubsystem(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -109,8 +111,21 @@ public class TurretSubsystem extends SubsystemBase {
         this.turretMotor.setPower(turretPower);
     }
 
+    /** Sets work to run every loop from {@link #periodic()} unless manual control is active. */
+    public void setAutoUpdater(Runnable autoUpdater) {
+        this.autoUpdater = autoUpdater;
+    }
+
+    /** While true, periodic() skips the auto update so a manual command can drive the turret. */
+    public void setManualControl(boolean manualControl) {
+        this.manualControl = manualControl;
+    }
+
     @Override
     public void periodic() {
+        if (autoUpdater != null && !manualControl) {
+            autoUpdater.run();
+        }
         telemetry.addLine(this.getClass().getSimpleName());
         telemetry.addLine("--------------------------------");
         telemetry.addData("Turret Power", turretPower);

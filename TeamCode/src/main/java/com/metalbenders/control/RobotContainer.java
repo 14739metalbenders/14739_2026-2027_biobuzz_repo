@@ -4,8 +4,6 @@ import com.metalbenders.constants.Constants;
 import com.metalbenders.constants.Constants.AllianceColor;
 import com.metalbenders.constants.Constants.OpModeType;
 import com.metalbenders.constants.FieldSide;
-import com.metalbenders.control.commands.launcher.UpdateLauncher;
-import com.metalbenders.control.commands.turret.AutoUpdateTurret;
 import com.metalbenders.control.subsystems.DriveSubsystem;
 import com.metalbenders.control.subsystems.FlowerToolSubsystem;
 import com.metalbenders.control.subsystems.HuskyLensSubsystem;
@@ -27,9 +25,6 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  * passing each individual subsystem.
  */
 public class RobotContainer {
-    /** Maximum limelight tag distance (inches) at which a shot is considered in range. */
-    public static final double MAX_SHOOT_DISTANCE_INCHES = 85;
-
     private final HardwareMap hardwareMap;
     private final Telemetry telemetry;
     private final OpModeType opModeType;
@@ -69,8 +64,7 @@ public class RobotContainer {
         limelight = new LimelightSubsystem(
                 hardwareMap, telemetry, allianceColor, startingActiveHiveCellFieldSide);
         turret = new TurretSubsystem(hardwareMap, telemetry);
-        drive = new DriveSubsystem(hardwareMap, telemetry, startingPose,
-                opModeType, limelight, turret);
+        drive = new DriveSubsystem(hardwareMap, telemetry,         startingPose, allianceColor);
         launch = new LaunchSubsystem(hardwareMap, telemetry, opModeType);
         flowerTool = new FlowerToolSubsystem(hardwareMap, telemetry);
         lighting = new LightingSubsystem(hardwareMap, telemetry, allianceColor);
@@ -78,8 +72,15 @@ public class RobotContainer {
             lidar = new LidarSubsystem(hardwareMap, telemetry);
             huskyLens = new HuskyLensSubsystem(hardwareMap, telemetry, allianceColor);
         }
-        turret.setDefaultCommand(new AutoUpdateTurret(this));
-        launch.setDefaultCommand(new UpdateLauncher(this));
+        // Run from each subsystem's periodic() so command groups (e.g. autonomous) can't starve them.
+        turret.setAutoUpdater(() -> turret.updateTurretPosition(
+                drive.getCurrentTwist(),
+                limelight.getAimError(),
+                limelight.getLastTimestamp(),
+                launch.getLauncherRPM(),
+                limelight.getTargetDistance(),
+                limelight.isHiveDetected()));
+        launch.setAutoUpdater(() -> launch.updateLauncherVelocity(limelight.getTargetDistance()));
 
         initialized = true;
         checkHealth();
@@ -103,29 +104,18 @@ public class RobotContainer {
         lighting.setCurrentAnimation(ok
                 ? Constants.IndicatorAnimationEnum.SOLID
                 : Constants.IndicatorAnimationEnum.BLINK);
-        boolean withinShootRange = isWithinShootRange(
-                limelight.getTargetDistance() * Constants.CONVERT_METERS_TO_INCHES);
         boolean readyToShoot = isShotReady(
                 limelight.isHiveDetected(),
                 launch.isAtTargetVelocity(),
                 limelight.getAimError(),
-                intake.allStagesTriggered(),
-                withinShootRange);
-        lighting.updateShotReadiness(readyToShoot, intake.allStagesTriggered(), withinShootRange);
-        telemetry.addData("Within Shoot Range", withinShootRange);
+                intake.allStagesTriggered());
+        lighting.updateShotReadiness(readyToShoot, intake.allStagesTriggered());
         telemetry.addData("Ready To Shoot", readyToShoot);
     }
 
-    /** @return true if the tag distance (inches) is valid and under {@link #MAX_SHOOT_DISTANCE_INCHES}. */
-    public static boolean isWithinShootRange(double tagDistanceInches) {
-        return tagDistanceInches > 0 && tagDistanceInches < MAX_SHOOT_DISTANCE_INCHES;
-    }
-
     public static boolean isShotReady(
-            boolean hiveDetected, boolean launcherAtTarget, double aimError, boolean allIntakeStagesTriggered,
-            boolean withinShootRange) {
-        return withinShootRange
-                && hiveDetected
+            boolean hiveDetected, boolean launcherAtTarget, double aimError, boolean allIntakeStagesTriggered) {
+        return hiveDetected
                 && launcherAtTarget
                 && TurretController.isWithinAimDeadband(aimError);
 //                && allIntakeStagesTriggered;

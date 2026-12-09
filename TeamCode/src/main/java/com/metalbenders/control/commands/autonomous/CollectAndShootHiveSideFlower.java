@@ -2,6 +2,7 @@ package com.metalbenders.control.commands.autonomous;
 
 import com.arcrobotics.ftclib.command.ConditionalCommand;
 import com.arcrobotics.ftclib.command.InstantCommand;
+import com.arcrobotics.ftclib.command.ParallelCommandGroup;
 import com.arcrobotics.ftclib.command.ParallelRaceGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
@@ -50,20 +51,38 @@ public class CollectAndShootHiveSideFlower extends SequentialCommandGroup {
                         new DriveToPosition(robot, PRE_HIVE_SIDE_FLOWER.getPose(allianceColor)),
                         new InstantCommand(),
                         () -> autoChallengeType == AutoChallengeType.HIVE_SIDE_FLOWER),
-                new ManualTurretUpdate(robot, -170),
-                new SetFlowerToolState(robot, DOWN),
-                new RunIntake(robot, INTAKE),
+                new ParallelCommandGroup(
+                    new ManualTurretUpdate(robot, -170),
+                    new SetFlowerToolState(robot, DOWN),
+                    new RunIntake(robot, INTAKE)),
                 collectFromFLower(robot, autoChallengeType, allianceColor),
                 new StopIntake(robot),
-                new AutoShoot(robot),
-                new DriveToPosition(
-                        robot,
-                        getFlowerBackupPose(autoChallengeType, allianceColor)),
-                new DriveToPosition(
-                        robot,
-                        getWaypointLocation(
-                                getFlowerFieldSide(autoChallengeType, allianceColor), waypointSeriesType)
-                                .getPose(allianceColor)),
+                new ConditionalCommand(
+                        new SequentialCommandGroup(
+                                new AutoShoot(robot, false),
+                                new DriveToPosition(
+                                        robot,
+                                        getFlowerBackupPose(autoChallengeType, allianceColor)),
+                                new DriveToPosition(
+                                        robot,
+                                        getWaypointLocation(
+                                                getFlowerFieldSide(autoChallengeType, allianceColor), waypointSeriesType)
+                                                .getPose(allianceColor))
+                        ),
+                        new SequentialCommandGroup(
+                                new DriveToPosition(
+                                        robot,
+                                        getFlowerBackupPose(autoChallengeType, allianceColor)),
+                                new ParallelCommandGroup(
+                                    new ManualTurretUpdate(robot, 0),
+                                    new DriveToTargetFieldSide(
+                                            robot,
+                                            FieldSide.getCurrentFieldSide(robot.getDrive().getCurrentPose()).getOppositeSide(),
+                                            allianceColor,
+                                            waypointSeriesType)),
+                                new DriveToLaunchAndShoot(robot, allianceColor, waypointSeriesType)
+                        ),
+                        () -> robot.getLimelight().isHiveDetected()),
                 new SetFlowerToolState(robot, UP));
     }
 

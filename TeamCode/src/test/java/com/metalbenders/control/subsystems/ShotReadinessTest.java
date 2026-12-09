@@ -17,31 +17,16 @@ public class ShotReadinessTest {
     }
 
     private static boolean isShotReady(boolean hive, boolean atVelocity, double aimError, boolean intakeFull) {
-        return RobotContainer.isShotReady(hive, atVelocity, aimError, intakeFull, true);
+        return RobotContainer.isShotReady(hive, atVelocity, aimError, intakeFull);
     }
 
     @Test
-    public void notReadyOutsideShootRangeRegardlessOfOtherConditions() {
-        TurretController.AIM_DEADBAND = 2;
-        assertTrue(RobotContainer.isShotReady(true, true, 0, true, true));
-        assertFalse(RobotContainer.isShotReady(true, true, 0, true, false));
-    }
-
-    @Test
-    public void shootRangeRequiresValidDistanceUnder85Inches() {
-        assertTrue(RobotContainer.isWithinShootRange(84.9));
-        assertFalse(RobotContainer.isWithinShootRange(85));
-        assertFalse(RobotContainer.isWithinShootRange(120));
-        assertFalse(RobotContainer.isWithinShootRange(0));
-    }
-
-    @Test
-    public void requiresTargetVelocityAlignmentAndIntakeStagesTogether() {
+    public void requiresTargetVelocityAndAlignmentTogether() {
         TurretController.AIM_DEADBAND = 2;
         for (boolean targetVisible : new boolean[]{false, true}) {
             for (boolean atVelocity : new boolean[]{false, true}) {
                 for (boolean intakeFull : new boolean[]{false, true}) {
-                    if (targetVisible && atVelocity && intakeFull) {
+                    if (targetVisible && atVelocity) {
                         assertTrue(isShotReady(targetVisible, atVelocity, 0, intakeFull));
                     } else {
                         assertFalse(isShotReady(targetVisible, atVelocity, 0, intakeFull));
@@ -54,9 +39,9 @@ public class ShotReadinessTest {
     }
 
     @Test
-    public void notReadyWhenIntakeStagesNotAllTriggered() {
+    public void intakeStagesDoNotAffectReadiness() {
         TurretController.AIM_DEADBAND = 2;
-        assertFalse(isShotReady(true, true, 0, false));
+        assertTrue(isShotReady(true, true, 0, false));
     }
 
     @Test

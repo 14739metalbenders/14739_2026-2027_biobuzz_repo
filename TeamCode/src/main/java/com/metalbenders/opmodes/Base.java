@@ -12,6 +12,9 @@ import com.metalbenders.control.RobotContainer;
 import com.metalbenders.util.AutonomousStorage;
 import com.metalbenders.util.ConfigFileUtil;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.lynx.LynxModule;
+
+import java.util.List;
 
 import static com.metalbenders.constants.Constants.OpModeType.AUTO;
 
@@ -20,9 +23,15 @@ public abstract class Base extends CommandOpMode {
     protected GamepadEx driverGamepad;
     protected RobotContainer robot;
     protected AllianceColor allianceColor;
+    private List<LynxModule> allHubs;
 
     @Override
     public void initialize() {
+        allHubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : allHubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
+
         // Initialize the gamepad and telemetry
         driverGamepad = new GamepadEx(gamepad1);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
@@ -47,6 +56,9 @@ public abstract class Base extends CommandOpMode {
 
     @Override
     public void run() {
+        for (LynxModule hub : allHubs) {
+            hub.clearBulkCache();
+        }
         long startTime = System.currentTimeMillis();
         super.run();
         robot.checkHealth();
@@ -83,9 +95,9 @@ public abstract class Base extends CommandOpMode {
     @Override
     public void reset() {
         if (getOpModeType() == AUTO) {
-            //Store the end pose and alliance color for use in teleop
-            AutonomousStorage.saveEndPose(robot.getDrive().getCurrentPose(), allianceColor);
-            AutonomousStorage.saveActiveHiveSide(robot.getLimelight().getActiveHiveCellFieldSide());
+            // Store the active hive side for use in teleop
+            AutonomousStorage.saveActiveHiveSide(
+                    robot.getLimelight().getActiveHiveCellFieldSide(), allianceColor);
         }
         robot.teardown();
         super.reset();
@@ -105,12 +117,6 @@ public abstract class Base extends CommandOpMode {
                             FieldSide.getRobotStartingFieldSide(allianceColor, auto.startingOnActiveSide))
                     .getPose(allianceColor);
         }
-        // Continue from where autonomous ended so field-centric heading stays correct.
-        Pose autoEndPose = AutonomousStorage.getEndPoseFor(allianceColor);
-        if (autoEndPose != null) {
-            return autoEndPose;
-        }
-        // No auto for this alliance has run, so use the alliance's default teleop pose.
         return FieldLocation.TELEOP_DEFAULT.getPose(allianceColor);
     }
 

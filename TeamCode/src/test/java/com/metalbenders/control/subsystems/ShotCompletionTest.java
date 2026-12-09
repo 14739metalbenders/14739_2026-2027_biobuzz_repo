@@ -48,7 +48,7 @@ public class ShotCompletionTest {
                 return lighting;
             }
         };
-        Command command = autonomous ? new AutoShoot(robot) : new StopShooting(robot);
+        Command command = autonomous ? new AutoShoot(robot, false) : new StopShooting(robot);
         assertFalse(command.getRequirements().contains(lighting));
         command.initialize();
         if (!interrupted) {

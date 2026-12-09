@@ -33,6 +33,6 @@ public class CollectAndShootGardenNoCross extends SequentialCommandGroup {
                 new RunIntake(robot, INTAKE),
                 new DriveToPosition(robot, endPose).withTimeout(MILLIS_TO_WAIT_FOR_GARDEN_INTAKE),
                 new StopIntake(robot),
-                new ShootNoCross(robot, allianceColor, fieldSide));
+                new ShootNoCross(robot, allianceColor, fieldSide, true));
     }
 }

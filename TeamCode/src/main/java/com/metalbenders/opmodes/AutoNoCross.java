@@ -4,7 +4,8 @@ import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.metalbenders.constants.Constants;
 import com.metalbenders.constants.FieldSide;
 import com.metalbenders.control.commands.RaceSafeSequentialCommandGroup;
-import com.metalbenders.control.commands.autonomous.nocross.CollectAndShootFlowerNoCross;
+import com.metalbenders.control.commands.autonomous.nocross.CollectAndShootHiveSideFlowerNoCross;
+import com.metalbenders.control.commands.autonomous.nocross.CollectAndShootParkSideFlowerNoCross;
 import com.metalbenders.control.commands.autonomous.nocross.CollectAndShootGardenNoCross;
 import com.metalbenders.control.commands.autonomous.nocross.ShootNoCross;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -25,7 +26,7 @@ public class AutoNoCross extends Auto {
         for (Constants.AutoChallengeType challenge : autoStrategy) {
             switch (challenge) {
                 case PRELOAD:
-                    commands.addCommands(new ShootNoCross(robot, allianceColor, startSide));
+                    commands.addCommands(new ShootNoCross(robot, allianceColor, startSide, true));
                     break;
                 case GARDEN:
                 case PARTNER_PRELOAD:
@@ -35,10 +36,15 @@ public class AutoNoCross extends Auto {
                     }
                     break;
                 case PARK_SIDE_FLOWER:
+                    if (isOnStartSide(challenge, startSide)) {
+                        commands.addCommands(
+                                new CollectAndShootParkSideFlowerNoCross(robot, allianceColor, challenge, startSide));
+                    }
+                    break;
                 case HIVE_SIDE_FLOWER:
                     if (isOnStartSide(challenge, startSide)) {
                         commands.addCommands(
-                                new CollectAndShootFlowerNoCross(robot, allianceColor, challenge, startSide));
+                                new CollectAndShootHiveSideFlowerNoCross(robot, allianceColor, challenge, startSide));
                     }
                     break;
             }

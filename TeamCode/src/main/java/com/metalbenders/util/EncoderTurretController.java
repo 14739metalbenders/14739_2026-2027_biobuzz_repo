@@ -14,7 +14,7 @@ public class EncoderTurretController {
 
     // Hardware & PID Constants (Tuned for goBILDA 117 RPM + 47T:88T)
     private final double TICKS_PER_DEGREE;
-    public static double kP = 0.0022;
+    public static double kP = 0.0021;
     public static double kI = 0.0;
     public static double kD = 0.00005;
     public static double kF = 0.0;
@@ -32,6 +32,8 @@ public class EncoderTurretController {
     private double lastError = 0;
     private double integralSum = 0;
     private double lastTimestamp = -1;
+    // Single hardware read per loop, refreshed in update()
+    private int cachedRawTicks;
 
     /**
      * @param turretMotor     The turret DcMotorEx
@@ -58,7 +60,8 @@ public class EncoderTurretController {
         // Do NOT reset encoders; hold current position initially
         this.turretMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         this.turretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        this.targetRawTicks = Range.clip(this.turretMotor.getCurrentPosition(), minRawTicks, maxRawTicks);
+        this.cachedRawTicks = this.turretMotor.getCurrentPosition();
+        this.targetRawTicks = Range.clip(cachedRawTicks, minRawTicks, maxRawTicks);
 
         loopTimer.reset();
     }
@@ -72,8 +75,7 @@ public class EncoderTurretController {
         }
         lastTimestamp = frameTimestampMs;
 
-        int currentRawTicks = turretMotor.getCurrentPosition();
-        double desiredRawTicks = currentRawTicks + (txDegrees * TICKS_PER_DEGREE);
+        double desiredRawTicks = cachedRawTicks +  (txDegrees * TICKS_PER_DEGREE);
 
         targetRawTicks = Range.clip(desiredRawTicks, minRawTicks, maxRawTicks);
     }
@@ -93,8 +95,8 @@ public class EncoderTurretController {
         double dt = loopTimer.seconds();
         loopTimer.reset();
 
-        int currentRawTicks = turretMotor.getCurrentPosition();
-        double error = targetRawTicks - currentRawTicks;
+        cachedRawTicks = turretMotor.getCurrentPosition();
+        double error = targetRawTicks - cachedRawTicks;
 
         if (Math.abs(error) <= DEADBAND_TICKS) {
             turretMotor.setPower(0);
@@ -123,10 +125,10 @@ public class EncoderTurretController {
      * Returns the current turret angle relative to zeroOffsetTicks.
      */
     public double getCurrentAngleDegrees() {
-        return (turretMotor.getCurrentPosition() - zeroOffsetTicks) / TICKS_PER_DEGREE;
+        return (cachedRawTicks - zeroOffsetTicks) / TICKS_PER_DEGREE;
     }
 
     public boolean isAtTarget() {
-        return Math.abs(targetRawTicks - turretMotor.getCurrentPosition()) <= DEADBAND_TICKS;
+        return Math.abs(targetRawTicks - cachedRawTicks) <= DEADBAND_TICKS;
     }
 }

@@ -7,6 +7,7 @@ import com.metalbenders.constants.Constants;
 import com.metalbenders.control.commands.launcher.SetLaunchGateState;
 import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
+import com.metalbenders.control.commands.turret.ManualTurretUpdate;
 import com.metalbenders.control.subsystems.IntakeSubsystem;
 import com.metalbenders.control.subsystems.LaunchSubsystem;
 import com.metalbenders.control.subsystems.LightingSubsystem;
@@ -23,11 +24,20 @@ public class AutoShoot extends SequentialCommandGroup {
     private final IntakeSubsystem intakeSubsystem;
     private final LaunchSubsystem launchSubsystem;
     private final LightingSubsystem lightingSubsystem;
+    private boolean shouldZeroTurretHeading = true;
 
-    public AutoShoot(RobotContainer robot) {
+    public AutoShoot(RobotContainer robot, boolean shouldZeroTurretHeading) {
         this.intakeSubsystem = robot.getIntake();
         this.launchSubsystem = robot.getLaunch();
         this.lightingSubsystem = robot.getLighting();
+        this.shouldZeroTurretHeading = shouldZeroTurretHeading;
+        addShootCommands(robot);
+    }
+
+    private void addShootCommands(RobotContainer robot) {
+        if (shouldZeroTurretHeading) {
+            addCommands(new ManualTurretUpdate(robot, 0));
+        }
         addCommands(
                 new WaitCommand(500),
                 new ParallelDeadlineGroup(
@@ -39,9 +49,6 @@ public class AutoShoot extends SequentialCommandGroup {
                 new SetLaunchGateState(robot, KICK),
                 new SetLaunchGateState(robot, CLOSED)
         );
-        //Note: the turret is not used in this command, but it is added as a requirement so the turret doesn't
-        // move while shooting
-//        addRequirements(intakeSubsystem, launchSubsystem, robot.getTurret());
     }
 
     @Override

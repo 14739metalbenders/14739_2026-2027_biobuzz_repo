@@ -35,18 +35,9 @@ public class LightingSubsystem extends SubsystemBase {
         updateShotReadiness(ready, false);
     }
 
+    /** Green when ready to shoot, yellow when all intake sensors are pressed, else alliance color. */
     public void updateShotReadiness(boolean ready, boolean allIntakeSensorsPressed) {
-        updateShotReadiness(ready, allIntakeSensorsPressed, true);
-    }
-
-    /**
-     * White outside the shoot range, otherwise green when ready to shoot, yellow when all
-     * intake sensors are pressed, else alliance color.
-     */
-    public void updateShotReadiness(boolean ready, boolean allIntakeSensorsPressed,     boolean withinShootRange) {
-            if (!withinShootRange) {
-            setCurrentColor(Constants.IndicatorLedEnum.WHITE);
-        } else if (ready) {
+        if (ready) {
             setCurrentColor(Constants.IndicatorLedEnum.GREEN);
         } else if (allIntakeSensorsPressed) {
             setCurrentColor(Constants.IndicatorLedEnum.YELLOW);
