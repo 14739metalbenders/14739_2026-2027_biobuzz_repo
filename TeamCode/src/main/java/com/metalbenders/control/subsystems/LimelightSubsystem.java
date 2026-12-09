@@ -28,6 +28,49 @@ import static com.metalbenders.constants.Constants.MIN_HEIGHT_DIFFERENCE_TO_DETE
 
 public class LimelightSubsystem extends SubsystemBase {
 
+    private static class EWMAData {
+        private double distanceEWMA = 0.0;
+        private double bearingEWMA = 0.0;
+        private double distanceVariance = 0.0;
+        private double bearingVariance = 0.0;
+        private int count = 0;
+        private final double alpha = 0.2; // EWMA smoothing factor
+
+        public void update(double newDistance, double newBearing) {
+            if (count == 0) {
+                distanceEWMA = newDistance;
+                bearingEWMA = newBearing;
+            } else {
+                distanceEWMA = alpha * newDistance + (1 - alpha) * distanceEWMA;
+                bearingEWMA = alpha * newBearing + (1 - alpha) * bearingEWMA;
+
+                // Update variance using Welford's method
+                double distanceDelta = newDistance - distanceEWMA;
+                double bearingDelta = newBearing - bearingEWMA;
+
+                distanceVariance = ((count - 1) * distanceVariance + distanceDelta * (newDistance - distanceEWMA)) / count;
+                bearingVariance = ((count - 1) * bearingVariance + bearingDelta * (newBearing - bearingEWMA)) / count;
+            }
+            count++;
+        }
+
+        public double getDistance() {
+            return distanceEWMA;
+        }
+
+        public double getBearing() {
+            return bearingEWMA;
+        }
+
+        public double getDistanceVariance() {
+            return distanceVariance;
+        }
+
+        public double getBearingVariance() {
+            return bearingVariance;
+        }
+    }
+
     private static class HiveFrameData {
         private double audienceHeightSum;
         private int audienceHeightCount;
@@ -48,6 +91,7 @@ public class LimelightSubsystem extends SubsystemBase {
     private FieldSide activeHiveCellFieldSide;
     private Constants.HiveState hiveState;
     private final Map<AprilTag, TimedEntity<Double>> previousTagHeights = new HashMap<>();
+    private final Map<Integer, EWMAData> ewmaDataMap = new HashMap<>();
 
     public LimelightSubsystem(
             HardwareMap hardwareMap,
@@ -173,6 +217,10 @@ public class LimelightSubsystem extends SubsystemBase {
             sumTx[cell] += bearing;
             sumTy[cell] += tag.getTargetYDegrees();
             count[cell]++;
+
+            // Update EWMA data for this cell
+            EWMAData ewmaData = ewmaDataMap.computeIfAbsent(cell, k -> new EWMAData());
+            ewmaData.update(dist, bearing);
         }
 
         updateHiveStateFromFrame(frameData);
@@ -208,8 +256,15 @@ public class LimelightSubsystem extends SubsystemBase {
             return;
         }
         hiveDetected = true;
-        tagDistance = distanceCount[best] > 0 ? (sumDist[best] / distanceCount[best]) : 0;
-        aimError = sumTx[best] / count[best];
+        // Use EWMA values instead of simple averages
+        EWMAData bestEWMA = ewmaDataMap.get(best);
+        if (bestEWMA != null) {
+            tagDistance = bestEWMA.getDistance();
+            aimError = bestEWMA.getBearing();
+        } else {
+            tagDistance = distanceCount[best] > 0 ? (sumDist[best] / distanceCount[best]) : 0;
+            aimError = sumTx[best] / count[best];
+        }
     }
 
     private double calculateDistanceToTag(FiducialResult tag) {
