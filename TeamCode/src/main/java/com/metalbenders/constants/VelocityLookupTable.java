@@ -13,9 +13,10 @@ public class VelocityLookupTable {
     static {
         velocityTable.put(54.0, MIN_SPEED);
         velocityTable.put(56.0, 1060.0);
-        velocityTable.put(58.0, 1090.0);
+        velocityTable.put(58.0, 1080.0);
         velocityTable.put(62.0, 1080.0);
         velocityTable.put(66.0, 1100.0);
+        velocityTable.put(75.0, 1170.0);
         velocityTable.put(83.0, 1150.0);
 
     }

@@ -11,6 +11,7 @@ public class LightingSubsystem extends SubsystemBase {
 
     private static final double BLINK_INTERVAL_SECONDS = 2.0;
     private final Servo lightingServo;
+    private final Servo lightingServo2;
     private final Telemetry telemetry;
     private final ElapsedTime animationTimer;
     private final Constants.IndicatorLedEnum allianceColor;
@@ -18,12 +19,13 @@ public class LightingSubsystem extends SubsystemBase {
     private Constants.IndicatorAnimationEnum currentAnimation = Constants.IndicatorAnimationEnum.SOLID;
 
     public LightingSubsystem(HardwareMap hardwareMap, Telemetry telemetry, Constants.AllianceColor allianceColor) {
-        this(hardwareMap.get(Servo.class, "signalLed"), telemetry, allianceColor, new ElapsedTime());
+        this(hardwareMap.get(Servo.class, "signalLed"), hardwareMap.get(Servo.class, "signalLed2"), telemetry, allianceColor, new ElapsedTime());
     }
 
-    LightingSubsystem(Servo lightingServo, Telemetry telemetry,
+    LightingSubsystem(Servo lightingServo, Servo lightingServo2, Telemetry telemetry,
                       Constants.AllianceColor allianceColor, ElapsedTime animationTimer) {
         this.lightingServo = lightingServo;
+        this.lightingServo2 = lightingServo2;
         this.telemetry = telemetry;
         this.animationTimer = animationTimer;
         this.allianceColor = Constants.IndicatorLedEnum.valueOf(allianceColor.name());
@@ -73,6 +75,7 @@ public class LightingSubsystem extends SubsystemBase {
         Constants.IndicatorLedEnum displayedColor = showBlack
                 ? Constants.IndicatorLedEnum.BLACK : currentColor;
         lightingServo.setPosition(displayedColor.getLedValue());
+        lightingServo2.setPosition(displayedColor.getLedValue());
     }
 
     @Override

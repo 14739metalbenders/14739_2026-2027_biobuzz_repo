@@ -14,7 +14,7 @@ public class LightingSubsystemTest {
     public void restoresEachAllianceColorWhenReadinessIsLostOrAShotCompletes() {
         for (Constants.AllianceColor alliance : Constants.AllianceColor.values()) {
             SubsystemTestHardware hardware = new SubsystemTestHardware();
-            LightingSubsystem lighting = new LightingSubsystem(hardware.servo, hardware.telemetry,
+            LightingSubsystem lighting = new LightingSubsystem(hardware.servo, hardware.servo, hardware.telemetry,
                     alliance, new SubsystemTestHardware.AnimationTimer());
             double alliancePosition = Constants.IndicatorLedEnum.valueOf(alliance.name()).getLedValue();
             assertEquals(alliancePosition, hardware.servoPosition, 0);
@@ -40,7 +40,7 @@ public class LightingSubsystemTest {
         for (Constants.AllianceColor alliance : Constants.AllianceColor.values()) {
             SubsystemTestHardware hardware = new SubsystemTestHardware();
             SubsystemTestHardware.AnimationTimer timer = new SubsystemTestHardware.AnimationTimer();
-            LightingSubsystem lighting = new LightingSubsystem(hardware.servo, hardware.telemetry,
+            LightingSubsystem lighting = new LightingSubsystem(hardware.servo, hardware.servo, hardware.telemetry,
                     alliance, timer);
             double alliancePosition = Constants.IndicatorLedEnum.valueOf(alliance.name()).getLedValue();
             lighting.setCurrentAnimation(BLINK);

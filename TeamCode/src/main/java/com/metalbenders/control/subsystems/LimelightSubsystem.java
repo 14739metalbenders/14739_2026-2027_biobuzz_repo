@@ -128,7 +128,7 @@ public class LimelightSubsystem extends SubsystemBase {
         telemetry.addLine("--------------------------------");
         telemetry.addData("Limelight State", limelightState);
         if (tagDistance > 0) {
-            telemetry.addData("Target Distance (in)", tagDistance * CONVERT_METERS_TO_INCHES);
+            telemetry.addData("Target Distance (in)", getTargetDistance() * CONVERT_METERS_TO_INCHES);
         }
         telemetry.addData("Aim Error (deg)", aimError);
         telemetry.addData("Hive State", hiveState);
@@ -255,16 +255,19 @@ public class LimelightSubsystem extends SubsystemBase {
             tagDistance = 0;
             return;
         }
-        hiveDetected = true;
+        //hiveDetected = true;
         // Use EWMA values instead of simple averages
-        EWMAData bestEWMA = ewmaDataMap.get(best);
-        if (bestEWMA != null) {
-            tagDistance = bestEWMA.getDistance();
-            aimError = bestEWMA.getBearing();
-        } else {
-            tagDistance = distanceCount[best] > 0 ? (sumDist[best] / distanceCount[best]) : 0;
-            aimError = sumTx[best] / count[best];
-        }
+        //EWMAData bestEWMA = ewmaDataMap.get(best);
+        //if (bestEWMA != null) {
+        //    tagDistance = bestEWMA.getDistance();
+        //    aimError = bestEWMA.getBearing();
+        //} else {
+        //    tagDistance = distanceCount[best] > 0 ? (sumDist[best] / distanceCount[best]) : 0;
+        //    aimError = sumTx[best] / count[best];
+        //}
+        hiveDetected = true;
+        tagDistance = distanceCount[best] > 0 ? (sumDist[best] / distanceCount[best]) : 0;
+        aimError = sumTx[best] / count[best];
     }
 
     private double calculateDistanceToTag(FiducialResult tag) {
@@ -455,6 +458,11 @@ public class LimelightSubsystem extends SubsystemBase {
         } else {
             return 0;
         }
+    }
+
+    public boolean targetLocked() {
+        if (isHiveDetected() && Math.abs(aimError) < 1.5) { return true; }
+        return false;
     }
 
     public double getLastTimestamp() { return latestResult.getTimestamp(); }

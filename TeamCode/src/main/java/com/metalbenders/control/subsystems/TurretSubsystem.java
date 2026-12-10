@@ -3,15 +3,12 @@ package com.metalbenders.control.subsystems;
 import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.metalbenders.hardware.AS5600;
 import com.metalbenders.util.EncoderTurretController;
-import com.metalbenders.util.TurretController.TurretRotateCalc;
 import com.pedropathing.math.Twist;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-
-import static com.metalbenders.util.TurretController.calculateTurretLead;
 
 public class TurretSubsystem extends SubsystemBase {
 
@@ -92,19 +89,6 @@ public class TurretSubsystem extends SubsystemBase {
 
     private double getTurretAngleFromEncoder() {
         return AngleUnit.normalizeDegrees((getTurretEncoderFixed() / 1.872340426));
-    }
-
-    private void setTurretPower(
-            Twist currentTwist, double aimError, double launcherRPM,
-            double distanceToTarget, boolean targetVisible) {
-        TurretRotateCalc calculateTurretLead =
-                calculateTurretLead(currentTwist, aimError, getTurretAngleFromMotor(),
-                        launcherRPM, distanceToTarget, 75, targetVisible);
-        shotLeadAngle = calculateTurretLead.getShotLeadAngle();
-        shotTimeOfFLight = calculateTurretLead.getTimeOfFlight();
-        targetBearing = calculateTurretLead.getTargetBearing();
-        turretPower = calculateTurretLead.getTurretPower();
-        setTurretPower(calculateTurretLead.getTurretPower());
     }
 
     private void setTurretPower(double turretPower) {

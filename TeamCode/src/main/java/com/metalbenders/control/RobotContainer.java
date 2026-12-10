@@ -13,7 +13,6 @@ import com.metalbenders.control.subsystems.LidarSubsystem;
 import com.metalbenders.control.subsystems.LightingSubsystem;
 import com.metalbenders.control.subsystems.LimelightSubsystem;
 import com.metalbenders.control.subsystems.TurretSubsystem;
-import com.metalbenders.util.TurretController;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -107,17 +106,17 @@ public class RobotContainer {
         boolean readyToShoot = isShotReady(
                 limelight.isHiveDetected(),
                 launch.isAtTargetVelocity(),
-                limelight.getAimError(),
+                limelight.targetLocked(),
                 intake.allStagesTriggered());
         lighting.updateShotReadiness(readyToShoot, intake.allStagesTriggered());
         telemetry.addData("Ready To Shoot", readyToShoot);
     }
 
     public static boolean isShotReady(
-            boolean hiveDetected, boolean launcherAtTarget, double aimError, boolean allIntakeStagesTriggered) {
+            boolean hiveDetected, boolean launcherAtTarget, boolean targetLocked, boolean allIntakeStagesTriggered) {
         return hiveDetected
                 && launcherAtTarget
-                && TurretController.isWithinAimDeadband(aimError);
+                && targetLocked;
 //                && allIntakeStagesTriggered;
     }
 

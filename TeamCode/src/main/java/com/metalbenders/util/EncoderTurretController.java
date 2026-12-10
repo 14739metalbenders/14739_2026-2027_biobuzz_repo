@@ -14,13 +14,16 @@ public class EncoderTurretController {
 
     // Hardware & PID Constants (Tuned for goBILDA 117 RPM + 47T:88T)
     private final double TICKS_PER_DEGREE;
-    public static double kP = 0.0021;
-    public static double kI = 0.0;
-    public static double kD = 0.00005;
+    public static double kP = 0.003;
+    public static double kI = 0.00000;
+    public static double kD = 0.0001;
     public static double kF = 0.0;
 
-    public static double MAX_POWER = 0.9;
+    public static double MAX_POWER = 1.0;
     public static int DEADBAND_TICKS = 5; // ~0.67// degrees tolerance
+
+    // Motion profiling parameters
+    public static double SMOOTHING_FACTOR = 0.90; // Controls how much smoothing is applied (0.0 to 1.0)
 
     // Offset & Soft Limits (in raw encoder ticks)
     private final int zeroOffsetTicks;
@@ -32,6 +35,7 @@ public class EncoderTurretController {
     private double lastError = 0;
     private double integralSum = 0;
     private double lastTimestamp = -1;
+    private double currentPower = 0;
     // Single hardware read per loop, refreshed in update()
     private int cachedRawTicks;
 
@@ -102,9 +106,11 @@ public class EncoderTurretController {
             turretMotor.setPower(0);
             integralSum = 0;
             lastError = error;
+            currentPower = 0;
             return;
         }
 
+        // PID control
         double pTerm = error * kP;
 
         integralSum += error * dt;
@@ -115,10 +121,17 @@ public class EncoderTurretController {
 
         double fTerm = Math.signum(error) * kF;
 
-        double outputPower = Range.clip(pTerm + iTerm + dTerm + fTerm, -MAX_POWER, MAX_POWER);
+        // Calculate base PID output
+        double pidOutput = pTerm + iTerm + dTerm + fTerm;
+
+        // Apply simple smoothing to make movement less jerky but maintain responsiveness
+        double profiledPower = currentPower + (pidOutput - currentPower) * SMOOTHING_FACTOR;
+
+        double outputPower = Range.clip(profiledPower, -MAX_POWER, MAX_POWER);
         turretMotor.setPower(outputPower);
 
         lastError = error;
+        currentPower = outputPower;
     }
 
     /**

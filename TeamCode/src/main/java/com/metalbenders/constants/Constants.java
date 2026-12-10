@@ -59,7 +59,7 @@ public class Constants {
 
     public enum IntakeState {
         SHOOT(1050),
-        INTAKE(2400),
+        INTAKE(2700),
         REVERSE(-2400),
         STOP(0);
 
