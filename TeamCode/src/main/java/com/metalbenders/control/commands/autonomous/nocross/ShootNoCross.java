@@ -16,14 +16,12 @@ public class ShootNoCross extends SequentialCommandGroup {
     public ShootNoCross(
             RobotContainer robot,
             Constants.AllianceColor allianceColor,
-            FieldSide fieldSide,
-            boolean shouldZeroTurretHeading) {
+            FieldSide fieldSide) {
         super(
                 new DriveToPosition(robot, FieldLocation.getLaunchLocation(fieldSide).getPose(allianceColor)),
                 new WaitForHiveActiveOnSide(robot, fieldSide),
-                new ManualTurretUpdate(robot, 0),
                 new WaitCommand(500),
-                new AutoShoot(robot, shouldZeroTurretHeading));
+                new AutoShoot(robot));
     }
 
 

@@ -32,7 +32,7 @@ public class CollectAndShootHiveSideFlowerNoCross extends SequentialCommandGroup
                 CollectAndShootParkSideFlower.collectFromFLower(robot, autoChallengeType, allianceColor),
                 new StopIntake(robot),
                     new ParallelCommandGroup(
-                            new ShootNoCross(robot, allianceColor, fieldSide, false),
+                            new ShootNoCross(robot, allianceColor, fieldSide),
                             new SetFlowerToolState(robot, UP)));
     }
 }

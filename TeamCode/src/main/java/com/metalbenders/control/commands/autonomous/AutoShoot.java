@@ -24,20 +24,15 @@ public class AutoShoot extends SequentialCommandGroup {
     private final IntakeSubsystem intakeSubsystem;
     private final LaunchSubsystem launchSubsystem;
     private final LightingSubsystem lightingSubsystem;
-    private boolean shouldZeroTurretHeading = true;
 
-    public AutoShoot(RobotContainer robot, boolean shouldZeroTurretHeading) {
+    public AutoShoot(RobotContainer robot) {
         this.intakeSubsystem = robot.getIntake();
         this.launchSubsystem = robot.getLaunch();
         this.lightingSubsystem = robot.getLighting();
-        this.shouldZeroTurretHeading = shouldZeroTurretHeading;
         addShootCommands(robot);
     }
 
     private void addShootCommands(RobotContainer robot) {
-        if (shouldZeroTurretHeading) {
-            addCommands(new ManualTurretUpdate(robot, 0));
-        }
         addCommands(
                 new WaitCommand(500),
                 new ParallelDeadlineGroup(

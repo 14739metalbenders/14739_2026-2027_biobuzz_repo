@@ -8,6 +8,7 @@ import com.metalbenders.control.commands.autonomous.CollectAndShootParkSideFlowe
 import com.metalbenders.control.commands.flowertool.SetFlowerToolState;
 import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
+import com.metalbenders.control.commands.turret.ManualTurretUpdate;
 
 import static com.metalbenders.constants.Constants.FlowerToolState.DOWN;
 import static com.metalbenders.constants.Constants.FlowerToolState.UP;
@@ -22,11 +23,12 @@ public class CollectAndShootParkSideFlowerNoCross extends SequentialCommandGroup
             Constants.AutoChallengeType autoChallengeType,
             FieldSide fieldSide) {
         super(
+                new ManualTurretUpdate(robot, 0),
                 new SetFlowerToolState(robot, DOWN),
                 new RunIntake(robot, INTAKE),
                 CollectAndShootParkSideFlower.collectFromFLower(robot, autoChallengeType, allianceColor),
                 new StopIntake(robot),
-                new ShootNoCross(robot, allianceColor, fieldSide, true),
+                new ShootNoCross(robot, allianceColor, fieldSide),
                 new SetFlowerToolState(robot, UP));
     }
 }

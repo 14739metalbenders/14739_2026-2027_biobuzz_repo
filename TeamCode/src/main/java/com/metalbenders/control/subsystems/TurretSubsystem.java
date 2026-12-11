@@ -76,6 +76,13 @@ public class TurretSubsystem extends SubsystemBase {
         turretMotorEncoderZero = currentTurretMotorEncoderValue - (long) (getTurretAngleFromEncoder() * TURRET_TICKS_PER_DEGREE);
     }
 
+    /** Returns the current calibrated turret angle in degrees, including between commands. */
+    public double getTurretAngleFromMotor() {
+        long currentTurretMotorEncoderValue = turretMotor.getCurrentPosition();
+        turretAngle = AngleUnit.normalizeDegrees((currentTurretMotorEncoderValue - turretMotorEncoderZero) / TURRET_TICKS_PER_DEGREE);
+        return turretAngle;
+    }
+
     private double getTurretAngleFromEncoder() {
         return AngleUnit.normalizeDegrees((getTurretEncoderFixed() / 1.872340426));
     }

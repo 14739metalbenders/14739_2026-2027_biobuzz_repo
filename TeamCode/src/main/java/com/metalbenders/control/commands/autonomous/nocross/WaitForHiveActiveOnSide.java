@@ -15,11 +15,11 @@ public class WaitForHiveActiveOnSide extends SequentialCommandGroup {
     public WaitForHiveActiveOnSide(RobotContainer robot, FieldSide fieldSide) {
         super(
                 new WaitUntilCommand(() -> {
-                    Constants.HiveState hiveState = robot.getLimelight().getHiveState();
-                    return robot.getLimelight().isHiveDetected()
-                            && hiveState != null
-                            && hiveState.isActive()
-                            && hiveState.getFieldSide() == fieldSide;
+//                    Constants.HiveState hiveState = robot.getLimelight().getHiveState();
+                    return robot.getLimelight().isHiveDetected();
+//                            && hiveState != null
+//                            && hiveState.isActive()
+//                            && hiveState.getFieldSide() == fieldSide;
                 }),
                 new WaitCommand(MILLIS_TO_WAIT_FOR_AFTER_HIVE_SWITCH));
     }

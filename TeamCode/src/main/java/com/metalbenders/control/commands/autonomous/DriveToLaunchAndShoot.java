@@ -56,6 +56,6 @@ public class DriveToLaunchAndShoot extends SequentialCommandGroup {
 //                ),
 
                 //shoot
-                new AutoShoot(robot, true));
+                new AutoShoot(robot));
     }
 }

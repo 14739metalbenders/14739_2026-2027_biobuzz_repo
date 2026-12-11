@@ -13,6 +13,7 @@ import com.metalbenders.control.commands.flowertool.SetFlowerToolState;
 import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
 import com.metalbenders.control.RobotContainer;
+import com.metalbenders.control.commands.turret.ManualTurretUpdate;
 import com.pedropathing.math.Pose;
 
 import static com.metalbenders.constants.Constants.AllianceColor;
@@ -39,6 +40,7 @@ public class CollectAndShootParkSideFlower extends SequentialCommandGroup {
             Constants.WaypointSeriesType waypointSeriesType,
             Constants.AutoChallengeType autoChallengeType) {
         super (
+                new ManualTurretUpdate(robot, 0),
                 new DriveToTargetFieldSide(
                         robot,
                         getFlowerFieldSide(autoChallengeType, allianceColor),

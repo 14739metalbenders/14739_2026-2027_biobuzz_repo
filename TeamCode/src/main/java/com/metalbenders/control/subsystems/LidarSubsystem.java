@@ -7,8 +7,6 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
-import java.util.Arrays;
-
 public class LidarSubsystem extends SubsystemBase {
 
     private final StudicaLidar studicaLidar;

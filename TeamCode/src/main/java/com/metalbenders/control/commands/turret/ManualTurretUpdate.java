@@ -7,6 +7,7 @@ public class ManualTurretUpdate extends CommandBase {
 
     private final RobotContainer robot;
     private final double targetAngle;
+    public static double AIM_DEADBAND = 2.0;
 
     public ManualTurretUpdate(RobotContainer robot, double targetAngle) {
         this.robot = robot;
@@ -33,6 +34,7 @@ public class ManualTurretUpdate extends CommandBase {
 
     @Override
     public boolean isFinished() {
-        return robot.getLimelight().targetLocked() || robot.getLimelight().isHiveDetected();
+        return Math.abs(targetAngle - robot.getTurret().getTurretAngleFromMotor()) < AIM_DEADBAND
+                || robot.getLimelight().isHiveDetected();
     }
 }

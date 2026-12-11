@@ -25,7 +25,6 @@ public class LightingSubsystem extends SubsystemBase {
                 telemetry,
                 allianceColor,
                 new ElapsedTime());
-
     }
 
     LightingSubsystem(Servo lightingServo, Servo lightingServo2, Telemetry telemetry,

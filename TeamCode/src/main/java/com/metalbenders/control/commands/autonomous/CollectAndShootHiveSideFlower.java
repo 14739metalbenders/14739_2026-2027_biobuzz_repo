@@ -42,6 +42,7 @@ public class CollectAndShootHiveSideFlower extends SequentialCommandGroup {
             Constants.WaypointSeriesType waypointSeriesType,
             AutoChallengeType autoChallengeType) {
         addCommands(
+                new ManualTurretUpdate(robot, 0),
                 new DriveToTargetFieldSide(
                         robot,
                         getFlowerFieldSide(autoChallengeType, allianceColor),
@@ -59,7 +60,7 @@ public class CollectAndShootHiveSideFlower extends SequentialCommandGroup {
                 new StopIntake(robot),
                 new ConditionalCommand(
                         new SequentialCommandGroup(
-                                new AutoShoot(robot, false),
+                                new AutoShoot(robot),
                                 new DriveToPosition(
                                         robot,
                                         getFlowerBackupPose(autoChallengeType, allianceColor)),
@@ -73,13 +74,11 @@ public class CollectAndShootHiveSideFlower extends SequentialCommandGroup {
                                 new DriveToPosition(
                                         robot,
                                         getFlowerBackupPose(autoChallengeType, allianceColor)),
-                                new ParallelCommandGroup(
-                                    new ManualTurretUpdate(robot, 0),
-                                    new DriveToTargetFieldSide(
-                                            robot,
-                                            FieldSide.getCurrentFieldSide(robot.getDrive().getCurrentPose()).getOppositeSide(),
-                                            allianceColor,
-                                            waypointSeriesType)),
+                                new DriveToTargetFieldSide(
+                                        robot,
+                                        FieldSide.getCurrentFieldSide(robot.getDrive().getCurrentPose()).getOppositeSide(),
+                                        allianceColor,
+                                        waypointSeriesType),
                                 new DriveToLaunchAndShoot(robot, allianceColor, waypointSeriesType)
                         ),
                         () -> robot.getLimelight().isHiveDetected()),

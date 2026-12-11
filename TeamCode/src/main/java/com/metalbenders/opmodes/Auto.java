@@ -93,13 +93,15 @@ public class Auto extends Base {
                     new CollectAndShootParkSideFlower(
                             robot,
                             allianceColor,
-                            waypointSeriesType));
+                            waypointSeriesType,
+                            autoChallengeType));
         } else {
             commands.addCommands(
                     new CollectAndShootHiveSideFlower(
                             robot,
                             allianceColor,
-                            waypointSeriesType));
+                            waypointSeriesType,
+                            autoChallengeType));
         }
     }
 

@@ -115,24 +115,22 @@ public class LimelightSubsystem extends SubsystemBase {
 
     @Override
     public void periodic() {
+        setState();
+        telemetry.addLine(this.getClass().getSimpleName());
+        telemetry.addLine("--------------------------------");
+        telemetry.addData("Limelight State", limelightState);
+        telemetry.addData("Aim Error (deg)", aimError);
+        telemetry.addData("Hive State", hiveState);
+        telemetry.addLine();
         latestResult = limelight.getLatestResult();
         if (isResultValid(latestResult)) {
             updateHiveTargeting(latestResult.getFiducialResults());
+            telemetry.addData("Target Distance (in)", getTargetDistance() * CONVERT_METERS_TO_INCHES);
         } else {
             hiveDetected = false;
             aimError = 0;
             tagDistance = 0;
         }
-        setState();
-        telemetry.addLine(this.getClass().getSimpleName());
-        telemetry.addLine("--------------------------------");
-        telemetry.addData("Limelight State", limelightState);
-        if (tagDistance > 0) {
-            telemetry.addData("Target Distance (in)", getTargetDistance() * CONVERT_METERS_TO_INCHES);
-        }
-        telemetry.addData("Aim Error (deg)", aimError);
-        telemetry.addData("Hive State", hiveState);
-        telemetry.addLine();
     }
 
     public LLResult getLatestResult() {

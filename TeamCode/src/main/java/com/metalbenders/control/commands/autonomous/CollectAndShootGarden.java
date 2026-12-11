@@ -6,6 +6,7 @@ import com.metalbenders.constants.FieldSide;
 import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
 import com.metalbenders.control.RobotContainer;
+import com.metalbenders.control.commands.turret.ManualTurretUpdate;
 import com.pedropathing.math.Pose;
 
 import static com.metalbenders.constants.Constants.IntakeState.INTAKE;
@@ -24,6 +25,7 @@ public class CollectAndShootGarden extends SequentialCommandGroup {
             Constants.WaypointSeriesType waypointSeriesType,
             Constants.AutoChallengeType autoChallengeType) {
         addCommands (
+                new ManualTurretUpdate(robot, 0),
                 new DriveToTargetFieldSide(
                         robot,
                         () -> FieldSide.getChallengeFieldSide(allianceColor, autoChallengeType),

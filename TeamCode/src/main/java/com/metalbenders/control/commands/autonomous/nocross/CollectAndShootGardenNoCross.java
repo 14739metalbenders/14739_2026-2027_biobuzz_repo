@@ -7,6 +7,7 @@ import com.metalbenders.control.RobotContainer;
 import com.metalbenders.control.commands.autonomous.DriveToPosition;
 import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
+import com.metalbenders.control.commands.turret.ManualTurretUpdate;
 import com.pedropathing.math.Pose;
 
 import static com.metalbenders.constants.Constants.IntakeState.INTAKE;
@@ -29,10 +30,11 @@ public class CollectAndShootGardenNoCross extends SequentialCommandGroup {
         Pose startPose = (partner ? PARTNER_PRELOAD_START : GARDEN_START).getPose(allianceColor);
         Pose endPose = (partner ? PARTNER_PRELOAD_END : GARDEN_END).getPose(allianceColor);
         addCommands(
+                new ManualTurretUpdate(robot, 0),
                 new DriveToPosition(robot, startPose).withTimeout(MILLIS_TO_WAIT_FOR_GARDEN_TRAVEL),
                 new RunIntake(robot, INTAKE),
                 new DriveToPosition(robot, endPose).withTimeout(MILLIS_TO_WAIT_FOR_GARDEN_INTAKE),
                 new StopIntake(robot),
-                new ShootNoCross(robot, allianceColor, fieldSide, true));
+                new ShootNoCross(robot, allianceColor, fieldSide));
     }
 }
