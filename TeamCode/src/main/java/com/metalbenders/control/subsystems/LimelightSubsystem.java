@@ -10,6 +10,8 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -28,48 +30,6 @@ import static com.metalbenders.constants.Constants.MIN_HEIGHT_DIFFERENCE_TO_DETE
 
 public class LimelightSubsystem extends SubsystemBase {
 
-    private static class EWMAData {
-        private double distanceEWMA = 0.0;
-        private double bearingEWMA = 0.0;
-        private double distanceVariance = 0.0;
-        private double bearingVariance = 0.0;
-        private int count = 0;
-        private final double alpha = 0.2; // EWMA smoothing factor
-
-        public void update(double newDistance, double newBearing) {
-            if (count == 0) {
-                distanceEWMA = newDistance;
-                bearingEWMA = newBearing;
-            } else {
-                distanceEWMA = alpha * newDistance + (1 - alpha) * distanceEWMA;
-                bearingEWMA = alpha * newBearing + (1 - alpha) * bearingEWMA;
-
-                // Update variance using Welford's method
-                double distanceDelta = newDistance - distanceEWMA;
-                double bearingDelta = newBearing - bearingEWMA;
-
-                distanceVariance = ((count - 1) * distanceVariance + distanceDelta * (newDistance - distanceEWMA)) / count;
-                bearingVariance = ((count - 1) * bearingVariance + bearingDelta * (newBearing - bearingEWMA)) / count;
-            }
-            count++;
-        }
-
-        public double getDistance() {
-            return distanceEWMA;
-        }
-
-        public double getBearing() {
-            return bearingEWMA;
-        }
-
-        public double getDistanceVariance() {
-            return distanceVariance;
-        }
-
-        public double getBearingVariance() {
-            return bearingVariance;
-        }
-    }
 
     private static class HiveFrameData {
         private double audienceHeightSum;
@@ -90,8 +50,8 @@ public class LimelightSubsystem extends SubsystemBase {
     private double tagDistance = 0;             // horizontal camera to tag cluster (m)
     private FieldSide activeHiveCellFieldSide;
     private Constants.HiveState hiveState;
+    private ElapsedTime lastHiveDetected = new ElapsedTime();
     private final Map<AprilTag, TimedEntity<Double>> previousTagHeights = new HashMap<>();
-    private final Map<Integer, EWMAData> ewmaDataMap = new HashMap<>();
 
     public LimelightSubsystem(
             HardwareMap hardwareMap,
@@ -119,17 +79,17 @@ public class LimelightSubsystem extends SubsystemBase {
         telemetry.addLine(this.getClass().getSimpleName());
         telemetry.addLine("--------------------------------");
         telemetry.addData("Limelight State", limelightState);
+        telemetry.addData("Target Distance (in)", getTargetDistance() * CONVERT_METERS_TO_INCHES);
         telemetry.addData("Aim Error (deg)", aimError);
         telemetry.addData("Hive State", hiveState);
+        telemetry.addData("Hive Detected", hiveDetected);
         telemetry.addLine();
         latestResult = limelight.getLatestResult();
         if (isResultValid(latestResult)) {
             updateHiveTargeting(latestResult.getFiducialResults());
-            telemetry.addData("Target Distance (in)", getTargetDistance() * CONVERT_METERS_TO_INCHES);
         } else {
-            hiveDetected = false;
+            updateHiveDetected(false);
             aimError = 0;
-            tagDistance = 0;
         }
     }
 
@@ -194,31 +154,36 @@ public class LimelightSubsystem extends SubsystemBase {
             // If 3D pose get X/Z components and calculate distance
             Position p = offsetPose.getPosition().toUnit(DistanceUnit.METER);
             if (p.z > 0.05) {
+                // In Limelight Camera Space, +Y is DOWN, so subtract p.y when pitched UP
                 double fwd = p.z * Math.cos(pitch) + p.y * Math.sin(pitch);
-                double up = p.z * Math.sin(pitch) - p.y * Math.cos(pitch);
-                double height = 0.300 + up;
-                //dist3D = Math.hypot(p.z, p.x);
+                double up  = p.z * Math.sin(pitch) - p.y * Math.cos(pitch);
+                double height = 0.300 + up; // Camera height on robot = 0.300m
+
+                // Always record valid 2D horizontal distance to the offset hive center
+                dist = Math.hypot(p.x, fwd);
+
+                // Score height for identifying the UP cell
                 if (height > midHeight) {
-                    sumHeight[cell] += height; // Camera height on robot 0.300m
-                    dist = Math.hypot(p.x, fwd);
+                    sumHeight[cell] += height;
                     count3d[cell]++;
-                    hasDistance = true;
                 }
+
                 observeTagForHiveState(aprilTag, height, nowMs, frameData);
             }
 
-            if (hasDistance) {
-                sumDist[cell] += calculateDistanceToTag(tag);
-//                sumDist[cell] += dist;
-                distanceCount[cell]++;
+            double dist3D = calculateDistanceToTag(tag);
+
+            if (dist3D > 0) {
+                sumDist[cell] += dist3D;
+            } else {
+                sumDist[cell] += dist;
             }
+            distanceCount[cell]++;
+
             sumTx[cell] += bearing;
             sumTy[cell] += tag.getTargetYDegrees();
             count[cell]++;
 
-            // Update EWMA data for this cell
-            EWMAData ewmaData = ewmaDataMap.computeIfAbsent(cell, k -> new EWMAData());
-            ewmaData.update(dist, bearing);
         }
 
         updateHiveStateFromFrame(frameData);
@@ -248,41 +213,40 @@ public class LimelightSubsystem extends SubsystemBase {
             }
         }
         if (best < 0) {
-            hiveDetected = false;
+            updateHiveDetected(false);
             aimError = 0;
-            tagDistance = 0;
             return;
         }
-        //hiveDetected = true;
-        // Use EWMA values instead of simple averages
-        //EWMAData bestEWMA = ewmaDataMap.get(best);
-        //if (bestEWMA != null) {
-        //    tagDistance = bestEWMA.getDistance();
-        //    aimError = bestEWMA.getBearing();
-        //} else {
-        //    tagDistance = distanceCount[best] > 0 ? (sumDist[best] / distanceCount[best]) : 0;
-        //    aimError = sumTx[best] / count[best];
-        //}
-        hiveDetected = true;
+        updateHiveDetected(true);
         tagDistance = distanceCount[best] > 0 ? (sumDist[best] / distanceCount[best]) : 0;
         aimError = sumTx[best] / count[best];
     }
 
     private double calculateDistanceToTag(FiducialResult tag) {
+        if (tag == null) return -1.0;
+
         Pose3D targetPose = tag.getTargetPoseCameraSpace();
+        if (targetPose == null || targetPose.getPosition() == null) return -1.0;
 
-        double x = targetPose.getPosition().x; // Left/right offset
-        double y = targetPose.getPosition().y; // Up/down offset
-        double z = targetPose.getPosition().z; // Forward distance straight out from lens
+        double x = targetPose.getPosition().x; // Left/right offset (meters)
+        double y = targetPose.getPosition().y; // Up/down offset in camera frame (meters)
+        double z = targetPose.getPosition().z; // Forward distance straight out from lens (meters)
 
-        // 1. Straight-line 3D distance (in meters)
-        double distance3D = Math.sqrt(x * x + y * y + z * z);
+        // Reject uninitialized (0,0,0) poses
+        if (x == 0.0 && y == 0.0 && z == 0.0) return -1.0;
 
-        // 2. Horizontal floor distance (ignoring height difference)
-//        double horizontalDistance = Math.hypot(x, z);
+        // Camera mounting constants (300mm height, pitched up 45 degrees)
+        final double CAMERA_PITCH_RAD = Math.toRadians(45.0);
+        // final double CAMERA_HEIGHT_M = 0.300; // Available if you later need tag height off ground
+
+        // Project tilted camera Y and Z onto the flat floor plane
+        double forwardFloor = z * Math.cos(CAMERA_PITCH_RAD) - y * Math.sin(CAMERA_PITCH_RAD);
+
+        // Horizontal floor distance across the ground (in meters)
+        double horizontalDistance = Math.hypot(x, forwardFloor);
 
         // Convert meters to inches if needed
-        return distance3D;// * 39.3701;
+        return horizontalDistance; // * 39.3701;
     }
 
     /**
@@ -442,13 +406,7 @@ public class LimelightSubsystem extends SubsystemBase {
         return hiveDetected;
     }
 
-    public double getTargetDistance() {
-        if (isHiveDetected()) {
-            return tagDistance;
-        } else {
-            return 0;
-        }
-    }
+    public double getTargetDistance() { return tagDistance; }
 
     public double getAimError() {
         if (isHiveDetected()) {
@@ -464,6 +422,18 @@ public class LimelightSubsystem extends SubsystemBase {
     }
 
     public double getLastTimestamp() { return latestResult.getTimestamp(); }
+
+    private void updateHiveDetected(boolean sawHive) {
+        if (sawHive) {
+            hiveDetected = true;
+            lastHiveDetected.reset();
+        } else {
+            if (lastHiveDetected.milliseconds() > 50) {
+                hiveDetected = false;
+                tagDistance = 0;
+            }
+        }
+    }
 
     private boolean isResultValid(LLResult llResult) {
         if (llResult == null || !llResult.isValid()) {

@@ -48,8 +48,6 @@ public class TurretSubsystem extends SubsystemBase {
 
         turretController.updateTargetFromLimelight(aimError, llTimestamp);
         turretController.update();
-
-        telemetry.addData("Target Distance From Turret", distanceToTarget);
         telemetry.addData("Shot Lead Available", targetVisible && shotTimeOfFLight > 0);
     }
 
