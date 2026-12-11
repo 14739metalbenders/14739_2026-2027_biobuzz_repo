@@ -25,6 +25,7 @@ public class Config extends LinearOpMode {
             "Starting on Active Side",
             "Waypoint Series Type",
             "Auto Strategy",
+            "Auto Speed Multiplier",
             "Save configuration"
     };
 
@@ -64,6 +65,7 @@ public class Config extends LinearOpMode {
             telemetry.addData("Starting on Active Side", configFile.isStartingOnActiveSide());
             telemetry.addData("Waypoint Series Type", configFile.getWaypointSeriesType());
             telemetry.addData("Auto Strategy", configFile.getAutoStrategy());
+            telemetry.addData("Auto Speed Multiplier", formatSpeed(configFile.getAutoSpeedMultiplier()));
         } catch (IOException e) {
             telemetry.addData("Error saving configuration", e.getMessage());
         }
@@ -108,13 +110,15 @@ public class Config extends LinearOpMode {
         telemetry.addLine("DPAD_UP/DPAD_DOWN to select, DPAD_LEFT/DPAD_RIGHT to change");
         telemetry.addLine("A to edit Auto Strategy or Save configuration");
         telemetry.addLine("Changes are not saved until you select Save configuration");
+        telemetry.addLine();
         telemetry.addLine("-----------Current Configuration-----------");
 
         Object[] values = {
                 getFormattedAllianceColor(configFile.getAllianceColor()),
                 configFile.isStartingOnActiveSide() ? "Active Side" : "Inactive Side",
                 configFile.getWaypointSeriesType(),
-                configFile.getAutoStrategy()
+                configFile.getAutoStrategy(),
+                formatSpeed(configFile.getAutoSpeedMultiplier())
         };
 
         for (int i = 0; i < CONFIG_LABELS.length; i++) {
@@ -147,6 +151,11 @@ public class Config extends LinearOpMode {
                         Constants.WaypointSeriesType.values(),
                         configFile.getWaypointSeriesType(),
                         direction));
+                break;
+            case 4:
+                configFile.setAutoSpeedMultiplier(
+                        Math.round((configFile.getAutoSpeedMultiplier()
+                                + direction * Constants.AUTO_SPEED_MULTIPLIER_STEP) * 100.0) / 100.0);
                 break;
             default:
                 // No horizontal change for other entries.
@@ -205,7 +214,7 @@ public class Config extends LinearOpMode {
         telemetry.addLine("Edit Auto Strategy (execution order)");
         telemetry.addLine("DPAD_UP/DOWN: select, DPAD_LEFT/RIGHT: move earlier/later");
         telemetry.addLine("A: add, X: remove, Y: confirm, B: cancel");
-
+        telemetry.addLine();
         if (challenges.contains(Constants.AutoChallengeType.PRELOAD)) {
             telemetry.addLine("PRELOAD must remain first; other challenges cannot move ahead of it.");
         }
@@ -336,6 +345,10 @@ public class Config extends LinearOpMode {
         }
 
         return currentSelection;
+    }
+
+    private String formatSpeed(double multiplier) {
+        return String.format(java.util.Locale.US, "%.2f", multiplier);
     }
 
     private String getFormattedAllianceColor(Constants.AllianceColor allianceColor) {

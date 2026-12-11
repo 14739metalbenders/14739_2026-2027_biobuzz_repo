@@ -88,20 +88,18 @@ public class Auto extends Base {
     }
 
     private void addFlower(SequentialCommandGroup commands, Constants.AutoChallengeType autoChallengeType) {
-        if(autoChallengeType == Constants.AutoChallengeType.PARK_SIDE_FLOWER) {
+        if (autoChallengeType == Constants.AutoChallengeType.PARK_SIDE_FLOWER) {
             commands.addCommands(
                     new CollectAndShootParkSideFlower(
                             robot,
                             allianceColor,
-                            waypointSeriesType,
-                            autoChallengeType));
+                            waypointSeriesType));
         } else {
             commands.addCommands(
                     new CollectAndShootHiveSideFlower(
                             robot,
                             allianceColor,
-                            waypointSeriesType,
-                            autoChallengeType));
+                            waypointSeriesType));
         }
     }
 

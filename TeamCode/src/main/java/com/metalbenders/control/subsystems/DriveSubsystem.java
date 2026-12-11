@@ -6,7 +6,6 @@ import com.metalbenders.constants.Constants.AllianceColor;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
-import com.pedropathing.math.Twist;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -14,11 +13,11 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.util.Locale;
 
-import static com.metalbenders.constants.Constants.AUTO_SPEED_MULTIPLIER;
 import static com.pedropathing.api.Paths.line;
 
 public class DriveSubsystem extends SubsystemBase {
     private final Follower follower;
+    private final double autoSpeedMultiplier;
     /** Field heading (radians) the driver sees as "forward": red looks toward +x, blue toward -x. */
     private final double driverForwardHeading;
     private final Telemetry telemetry;
@@ -27,7 +26,9 @@ public class DriveSubsystem extends SubsystemBase {
             HardwareMap hardwareMap,
             Telemetry telemetry,
             Pose initialPose,
-            AllianceColor allianceColor) {
+            AllianceColor allianceColor,
+            double autoSpeedMultiplier) {
+        this.autoSpeedMultiplier = autoSpeedMultiplier;
         this.telemetry = telemetry;
         this.driverForwardHeading = AllianceColor.isRed(allianceColor) ? 0 : Math.PI;
         this.follower = Constants.create(hardwareMap);
@@ -46,7 +47,7 @@ public class DriveSubsystem extends SubsystemBase {
         }
         follower.follow(
                 line(follower.pose(), pose).constant(pose.heading())
-                        .with(Constants.foresightConfig.maxPathSpeed.at(maxSpeed * AUTO_SPEED_MULTIPLIER)));
+                        .with(Constants.foresightConfig.maxPathSpeed.at(maxSpeed * autoSpeedMultiplier)));
     }
 
     public Pose getCurrentPose() {
@@ -61,10 +62,6 @@ public class DriveSubsystem extends SubsystemBase {
     public void resetHeading(double headingRadians) {
         Pose current = follower.pose();
         setPose(new Pose(current.x(), current.y(), headingRadians));
-    }
-
-    public Twist getCurrentTwist() {
-        return follower.twist();
     }
 
     public boolean isBusy() {

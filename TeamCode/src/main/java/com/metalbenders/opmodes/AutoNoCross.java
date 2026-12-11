@@ -26,7 +26,7 @@ public class AutoNoCross extends Auto {
         for (Constants.AutoChallengeType challenge : autoStrategy) {
             switch (challenge) {
                 case PRELOAD:
-                    commands.addCommands(new ShootNoCross(robot, allianceColor, startSide, true));
+                    commands.addCommands(new ShootNoCross(robot, true));
                     break;
                 case GARDEN:
                 case PARTNER_PRELOAD:
@@ -38,13 +38,13 @@ public class AutoNoCross extends Auto {
                 case PARK_SIDE_FLOWER:
                     if (isOnStartSide(challenge, startSide)) {
                         commands.addCommands(
-                                new CollectAndShootParkSideFlowerNoCross(robot, allianceColor, challenge, startSide));
+                                new CollectAndShootParkSideFlowerNoCross(robot, allianceColor, startSide));
                     }
                     break;
                 case HIVE_SIDE_FLOWER:
                     if (isOnStartSide(challenge, startSide)) {
                         commands.addCommands(
-                                new CollectAndShootHiveSideFlowerNoCross(robot, allianceColor, challenge, startSide));
+                                new CollectAndShootHiveSideFlowerNoCross(robot, allianceColor));
                     }
                     break;
             }

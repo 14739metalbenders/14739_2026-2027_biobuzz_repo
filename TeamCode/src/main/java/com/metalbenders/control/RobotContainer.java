@@ -30,7 +30,6 @@ public class RobotContainer {
     private final AllianceColor allianceColor;
     private final Pose startingPose;
     private final FieldSide startingActiveHiveCellFieldSide;
-
     private IntakeSubsystem intake;
     private LimelightSubsystem limelight;
     private TurretSubsystem turret;
@@ -40,12 +39,13 @@ public class RobotContainer {
     private LightingSubsystem lighting;
     private LidarSubsystem lidar;
     private HuskyLensSubsystem huskyLens;
-
     private boolean initialized = false;
+    private final double autoSpeedMultiplier;
 
     public RobotContainer(HardwareMap hardwareMap, Telemetry telemetry, OpModeType opModeType,
                       AllianceColor allianceColor, Pose startingPose,
-                      FieldSide startingActiveHiveCellFieldSide) {
+                      FieldSide startingActiveHiveCellFieldSide, double autoSpeedMultiplier) {
+        this.autoSpeedMultiplier = autoSpeedMultiplier;
         this.hardwareMap = hardwareMap;
         this.telemetry = telemetry;
         this.opModeType = opModeType;
@@ -63,21 +63,19 @@ public class RobotContainer {
         limelight = new LimelightSubsystem(
                 hardwareMap, telemetry, allianceColor, startingActiveHiveCellFieldSide);
         turret = new TurretSubsystem(hardwareMap, telemetry);
-        drive = new DriveSubsystem(hardwareMap, telemetry,         startingPose, allianceColor);
+        drive = new DriveSubsystem(hardwareMap, telemetry, startingPose, allianceColor, autoSpeedMultiplier);
         launch = new LaunchSubsystem(hardwareMap, telemetry, opModeType);
         flowerTool = new FlowerToolSubsystem(hardwareMap, telemetry);
         lighting = new LightingSubsystem(hardwareMap, telemetry, allianceColor);
         if (opModeType == OpModeType.AUTO) {
-            lidar = new LidarSubsystem(hardwareMap, telemetry);
+            lidar = new LidarSubsystem(hardwareMap, drive, telemetry);
             huskyLens = new HuskyLensSubsystem(hardwareMap, telemetry, allianceColor);
         }
         // Run from each subsystem's periodic() so command groups (e.g. autonomous) can't starve them.
         turret.setAutoUpdater(() -> turret.updateTurretPosition(
-                drive.getCurrentTwist(),
                 limelight.getAimError(),
                 limelight.getLastTimestamp(),
                 launch.getLauncherRPM(),
-                limelight.getTargetDistance(),
                 limelight.isHiveDetected()));
         launch.setAutoUpdater(() -> launch.updateLauncherVelocity(limelight.getTargetDistance()));
 
@@ -88,8 +86,6 @@ public class RobotContainer {
     /**
      * Checks the health of the subsystems relevant to the current op mode and updates
      * the indicator lighting accordingly.
-     *
-     * @return true if all monitored subsystems are healthy
      */
     public void checkHealth() {
         boolean ok = limelight.isHealthy();

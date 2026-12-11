@@ -8,7 +8,7 @@ public enum FieldLocation {
     AUDIENCE_SIDE_START_POSE(
             new Pose(57.75, 7, Math.toRadians(90)), Symmetry.MIRROR_X),
     AUDIENCE_SIDE_LAUNCH(
-            new Pose(57.75, 15, Math.toRadians(90)), Symmetry.MIRROR_X),
+            new Pose(57.75, 13, Math.toRadians(90)), Symmetry.MIRROR_X),
     AUDIENCE_SIDE_OUTER_WAYPOINT(
             new Pose(30, 34, Math.toRadians(90)), Symmetry.MIRROR_X),
     AUDIENCE_SIDE_INNER_WAYPOINT(
@@ -19,12 +19,12 @@ public enum FieldLocation {
             new Pose(10, 92, Math.toRadians(0)), Symmetry.ROTATE_180),
     //Teleop fallback when no auto pose is available: field center, heading 0 (red) / 180 (blue)
     TELEOP_DEFAULT(
-            new Pose(72, 72, Math.toRadians(0)), Symmetry.ROTATE_180),
+            new Pose(72, 72, Math.toRadians(0)), Symmetry.NONE),
     //SCORE_SIDE specific locations
     SCORE_SIDE_START_POSE(
             new Pose(57.75, 137, Math.toRadians(270)), Symmetry.MIRROR_X),
     SCORE_SIDE_LAUNCH(
-            new Pose(57.75, 129, Math.toRadians(270)), Symmetry.MIRROR_X),
+            new Pose(57.75, 131, Math.toRadians(270)), Symmetry.MIRROR_X),
     SCORE_SIDE_OUTER_WAYPOINT(
             new Pose(30, 110, Math.toRadians(270)), Symmetry.MIRROR_X),
     SCORE_SIDE_INNER_WAYPOINT(
@@ -40,11 +40,13 @@ public enum FieldLocation {
             new Pose(12, 47, Math.toRadians(180)), Symmetry.ROTATE_180),
     //Garden Locations
     GARDEN_START(
-            new Pose(22, 7, Math.toRadians(180)), Symmetry.ROTATE_180),
+            new Pose(23, 7, Math.toRadians(180)), Symmetry.ROTATE_180),
     GARDEN_END(
             new Pose(7.0, 7, Math.toRadians(180)), Symmetry.ROTATE_180),
+    PRE_PARTNER_PRELOAD_START(
+            new Pose(23, 125, Math.toRadians(180)), Symmetry.ROTATE_180),
     PARTNER_PRELOAD_START(
-            new Pose(22, 137, Math.toRadians(180)), Symmetry.ROTATE_180),
+            new Pose(23, 137, Math.toRadians(180)), Symmetry.ROTATE_180),
     PARTNER_PRELOAD_END(
             new Pose(7.0, 137, Math.toRadians(180)), Symmetry.ROTATE_180);
 

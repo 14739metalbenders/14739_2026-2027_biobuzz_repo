@@ -10,7 +10,6 @@ public class StopIntake extends InstantCommand {
 
     public StopIntake(RobotContainer robot) {
         this.intakeSubsystem = robot.getIntake();
-//        addRequirements(intakeSubsystem);
     }
 
     @Override

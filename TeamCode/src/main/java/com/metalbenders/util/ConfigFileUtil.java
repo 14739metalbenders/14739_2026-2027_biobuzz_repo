@@ -20,6 +20,7 @@ public class ConfigFileUtil {
     public static final String ALLIANCE_COLOR_KEY = "allianceColor";
     public static final String STARTING_ON_ACTIVE_SIDE_KEY = "startingOnActiveSide";
     public static final String AUTO_STRATEGY_KEY = "autoStrategy";
+    public static final String AUTO_SPEED_MULTIPLIER_KEY = "autoSpeedMultiplier";
     private static final String WAYPOINTS_KEY = "waypoints";
     private static final String CONFIG_FILE_NAME = "config.properties";
 
@@ -51,6 +52,14 @@ public class ConfigFileUtil {
             }
         }
         config.waypointSeriesType = parseEnum(properties, WAYPOINTS_KEY, config.waypointSeriesType);
+        String speedMultiplier = properties.getProperty(AUTO_SPEED_MULTIPLIER_KEY);
+        if (speedMultiplier != null) {
+            try {
+                config.setAutoSpeedMultiplier(Double.parseDouble(speedMultiplier.trim()));
+            } catch (NumberFormatException e) {
+                telemetry.addData("Invalid autoSpeedMultiplier, returning default", speedMultiplier);
+            }
+        }
         return config;
     }
 
@@ -61,6 +70,8 @@ public class ConfigFileUtil {
                 Boolean.toString(configFile.isStartingOnActiveSide()));
         propertiesToStore.setProperty(AUTO_STRATEGY_KEY, configFile.getAutoStrategy().toString());
         propertiesToStore.setProperty(WAYPOINTS_KEY, configFile.getWaypointSeriesType().name());
+        propertiesToStore.setProperty(AUTO_SPEED_MULTIPLIER_KEY,
+                Double.toString(configFile.getAutoSpeedMultiplier()));
         File file = AppUtil.getInstance().getSettingsFile(CONFIG_FILE_NAME);
         try (OutputStream outputStream = new FileOutputStream(file)) {
             propertiesToStore.store(outputStream, null);
@@ -105,6 +116,7 @@ public class ConfigFileUtil {
         private boolean startingOnActiveSide = true;
         private List<Constants.AutoChallengeType> autoStrategy = Arrays.asList(Constants.AutoChallengeType.values());
         private Constants.WaypointSeriesType waypointSeriesType = Constants.WaypointSeriesType.OUTER;
+        private double autoSpeedMultiplier = Constants.DEFAULT_AUTO_SPEED_MULTIPLIER;
 
         public Constants.AllianceColor getAllianceColor() {
             return allianceColor;
@@ -128,6 +140,15 @@ public class ConfigFileUtil {
 
         public void setAutoStrategy(List<Constants.AutoChallengeType> autoStrategy) {
             this.autoStrategy = autoStrategy;
+        }
+
+        public double getAutoSpeedMultiplier() {
+            return autoSpeedMultiplier;
+        }
+
+        public void setAutoSpeedMultiplier(double autoSpeedMultiplier) {
+            this.autoSpeedMultiplier = Math.max(Constants.MIN_AUTO_SPEED_MULTIPLIER,
+                    Math.min(Constants.MAX_AUTO_SPEED_MULTIPLIER, autoSpeedMultiplier));
         }
 
         public Constants.WaypointSeriesType getWaypointSeriesType() {

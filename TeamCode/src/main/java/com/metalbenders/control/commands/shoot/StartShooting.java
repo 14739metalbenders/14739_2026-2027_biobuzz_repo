@@ -16,8 +16,5 @@ public class StartShooting extends SequentialCommandGroup {
                 new SetLaunchGateState(robot, OPEN),
                 new RunIntake(robot, SHOOT)
         );
-        //Note: turretSubsystem is not used in this command, but it is added as a requirement so the turret doesn't
-        // move while shooting
-//        addRequirements(robot.getIntake(), robot.getLaunch(), robot.getTurret());
     }
 }

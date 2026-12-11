@@ -15,7 +15,6 @@ import static com.metalbenders.constants.Constants.LAUNCHER_VELOCITY_PID;
 import static com.metalbenders.constants.Constants.LaunchGateState;
 import static com.metalbenders.constants.Constants.LaunchGateState.CLOSED;
 import static com.metalbenders.constants.Constants.OpModeType;
-import static com.metalbenders.constants.VelocityLookupTable.AUTONOMOUS;
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_USING_ENCODER;
 
 @Config

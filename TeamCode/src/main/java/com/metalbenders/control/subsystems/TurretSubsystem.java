@@ -3,7 +3,6 @@ package com.metalbenders.control.subsystems;
 import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.metalbenders.hardware.AS5600;
 import com.metalbenders.util.EncoderTurretController;
-import com.pedropathing.math.Twist;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -42,17 +41,14 @@ public class TurretSubsystem extends SubsystemBase {
     }
 
     public void updateTurretPosition(
-            Twist currentTwist,
             double aimError,
             double llTimestamp,
-            double launcherRPM,
             double distanceToTarget,
             boolean targetVisible) {
 
         turretController.updateTargetFromLimelight(aimError, llTimestamp);
         turretController.update();
 
-        //setTurretPower(currentTwist, aimError, launcherRPM, distanceToTarget, targetVisible);
         telemetry.addData("Target Distance From Turret", distanceToTarget);
         telemetry.addData("Shot Lead Available", targetVisible && shotTimeOfFLight > 0);
     }
@@ -80,20 +76,10 @@ public class TurretSubsystem extends SubsystemBase {
         turretMotorEncoderZero = currentTurretMotorEncoderValue - (long) (getTurretAngleFromEncoder() * TURRET_TICKS_PER_DEGREE);
     }
 
-    /** Returns the current calibrated turret angle in degrees, including between commands. */
-    public double getTurretAngleFromMotor() {
-        long currentTurretMotorEncoderValue = turretMotor.getCurrentPosition();
-        turretAngle = AngleUnit.normalizeDegrees((currentTurretMotorEncoderValue - turretMotorEncoderZero) / TURRET_TICKS_PER_DEGREE);
-        return turretAngle;
-    }
-
     private double getTurretAngleFromEncoder() {
         return AngleUnit.normalizeDegrees((getTurretEncoderFixed() / 1.872340426));
     }
 
-    private void setTurretPower(double turretPower) {
-        this.turretMotor.setPower(turretPower);
-    }
 
     /** Sets work to run every loop from {@link #periodic()} unless manual control is active. */
     public void setAutoUpdater(Runnable autoUpdater) {

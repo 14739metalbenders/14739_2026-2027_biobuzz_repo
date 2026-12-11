@@ -3,8 +3,6 @@ package com.metalbenders.control.commands.turret;
 import com.arcrobotics.ftclib.command.CommandBase;
 import com.metalbenders.control.RobotContainer;
 
-import static com.metalbenders.util.TurretController.AIM_DEADBAND;
-
 public class ManualTurretUpdate extends CommandBase {
 
     private final RobotContainer robot;
@@ -35,7 +33,6 @@ public class ManualTurretUpdate extends CommandBase {
 
     @Override
     public boolean isFinished() {
-        return Math.abs(targetAngle - robot.getTurret().getTurretAngleFromMotor()) < AIM_DEADBAND
-                || robot.getLimelight().isHiveDetected();
+        return robot.getLimelight().targetLocked() || robot.getLimelight().isHiveDetected();
     }
 }

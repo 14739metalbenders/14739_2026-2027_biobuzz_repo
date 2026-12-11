@@ -19,7 +19,13 @@ public class LightingSubsystem extends SubsystemBase {
     private Constants.IndicatorAnimationEnum currentAnimation = Constants.IndicatorAnimationEnum.SOLID;
 
     public LightingSubsystem(HardwareMap hardwareMap, Telemetry telemetry, Constants.AllianceColor allianceColor) {
-        this(hardwareMap.get(Servo.class, "signalLed"), hardwareMap.get(Servo.class, "signalLed2"), telemetry, allianceColor, new ElapsedTime());
+        this(
+                hardwareMap.get(Servo.class, "signalLed"),
+                hardwareMap.get(Servo.class, "signalLed2"),
+                telemetry,
+                allianceColor,
+                new ElapsedTime());
+
     }
 
     LightingSubsystem(Servo lightingServo, Servo lightingServo2, Telemetry telemetry,

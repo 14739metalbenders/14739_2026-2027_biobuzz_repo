@@ -23,6 +23,7 @@ public abstract class Base extends CommandOpMode {
     protected GamepadEx driverGamepad;
     protected RobotContainer robot;
     protected AllianceColor allianceColor;
+    protected double autoSpeedMultiplier = Constants.DEFAULT_AUTO_SPEED_MULTIPLIER;
     private List<LynxModule> allHubs;
 
     @Override
@@ -41,7 +42,7 @@ public abstract class Base extends CommandOpMode {
 
         // Initialize subsystems
         robot = new RobotContainer(hardwareMap, telemetry, getOpModeType(), allianceColor,
-                getStartingPose(), getStartingActiveHiveCellFieldSide());
+                getStartingPose(), getStartingActiveHiveCellFieldSide(), autoSpeedMultiplier);
         robot.initialize();
     }
 
@@ -76,6 +77,7 @@ public abstract class Base extends CommandOpMode {
             telemetry.addData("Starting On Active Side", auto.startingOnActiveSide);
             telemetry.addData("Auto Strategy", auto.autoStrategy);
             telemetry.addData("Waypoint Series Type", auto.waypointSeriesType);
+            telemetry.addData("Auto Speed Multiplier", autoSpeedMultiplier);
             telemetry.addData("Active Hive Cell Field Side", auto.getStartingActiveHiveCellFieldSide());
         }
         telemetry.addLine();
@@ -123,6 +125,7 @@ public abstract class Base extends CommandOpMode {
     private void initializeConfigurations() {
         ConfigFileUtil.ConfigFile configFile = ConfigFileUtil.readConfigFile(telemetry);
         allianceColor = configFile.getAllianceColor();
+        autoSpeedMultiplier = configFile.getAutoSpeedMultiplier();
         if (getOpModeType() == Constants.OpModeType.AUTO) {
             Auto auto = (Auto) this;
             auto.startingOnActiveSide = configFile.isStartingOnActiveSide();

@@ -17,22 +17,23 @@ public class Constants {
     public static final long MIN_MILLIS_TO_WAIT_BEFORE_SHOOTING_PRELOAD = 1000;
     public static final long MAX_MILLIS_TO_WAIT_FOR_HIVE_SWITCH = 5000;
     public static final long MILLIS_TO_WAIT_FOR_AFTER_HIVE_SWITCH = 1000;
-    public static final long MILLIS_TO_WAIT_FOR_GARDEN_TRAVEL = 2000;
+    public static final long MILLIS_TO_WAIT_FOR_GARDEN_TRAVEL = 1000;
     public static final long MILLIS_TO_WAIT_FOR_GARDEN_INTAKE = 1000;
     public static final long MILLIS_TO_WAIT_FOR_FLOWER_INTAKE = 500;
     public static final long MILLIS_TO_WAIT_FOR_FLOWER_TRAVEL = 2000;
     public static final long FLOWER_TOOL_POSITION_DELAY_MILLIS = 200;
     public static final double FLOWER_COLLECTION_MAX_SPEED = 1.0;
-    public static final double FLOWER_DISTANCE_TO_BACKUP_WHEN_COLLECTING = 5.0;
+    public static final double FLOWER_DISTANCE_TO_BACKUP_WHEN_COLLECTING = 7.0;
     public static final double FLOWER_COLLECT_OSCILLATION_HEADING_VARIATION = Math.toRadians(8.0);
     public static final long MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER = 200;
-    public static final double AUTO_SPEED_MULTIPLIER = 0.85;
+    public static final double DEFAULT_AUTO_SPEED_MULTIPLIER = 0.85;
+    public static final double MIN_AUTO_SPEED_MULTIPLIER = 0.1;
+    public static final double MAX_AUTO_SPEED_MULTIPLIER = 1.0;
+    public static final double AUTO_SPEED_MULTIPLIER_STEP = 0.05;
     public static final long AUTO_PARK_OVERRIDE_DELAY_MILLIS = 25000;
     public static final long MAX_TIME_TO_COMPARE_TAG_DETECTIONS = 500;
     public static final double MIN_HEIGHT_DIFFERENCE_TO_DETECT_TRANSITION = 0.000254; //0.5 inches in meters
     public static final double MIN_ACTIVE_HIVE_CELL_HEIGHT = 1.2; //meters
-    public static final long DEFAULT_TIME_TO_WAIT_FOR_TRANSITION_STATE_MILLIS = 300;
-    public static final long MAX_TIME_TO_WAIT_FOR_TRANSITION_WHEN_STARTING_INACTIVE = 2000;
 
     public enum OpModeType {
         AUTO,

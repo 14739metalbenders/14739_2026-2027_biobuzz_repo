@@ -18,7 +18,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 @TeleOp(name = "Limelight Targeting", group = "sample")
 public class LimelightTargeting extends LinearOpMode {
 
-
     private Limelight3A limelight;
 
     @Override

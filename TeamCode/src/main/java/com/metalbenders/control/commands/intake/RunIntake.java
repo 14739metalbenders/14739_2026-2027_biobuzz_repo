@@ -12,7 +12,6 @@ public class RunIntake extends InstantCommand {
     public RunIntake(RobotContainer robot, Constants.IntakeState intakeState) {
         this.intakeSubsystem = robot.getIntake();
         this.intakeState = intakeState;
-//        addRequirements(intakeSubsystem);
     }
 
     @Override
