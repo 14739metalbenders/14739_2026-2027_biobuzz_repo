@@ -23,7 +23,7 @@ public class CollectAndShootParkSideFlowerNoCross extends SequentialCommandGroup
             Constants.AutoChallengeType autoChallengeType,
             FieldSide fieldSide) {
         super(
-                new ManualTurretUpdate(robot, 0),
+                new ManualTurretUpdate(robot, 0, false),
                 new SetFlowerToolState(robot, DOWN),
                 new RunIntake(robot, INTAKE),
                 CollectAndShootParkSideFlower.collectFromFLower(robot, autoChallengeType, allianceColor),

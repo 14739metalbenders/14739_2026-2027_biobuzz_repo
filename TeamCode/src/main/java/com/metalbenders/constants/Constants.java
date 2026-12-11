@@ -9,21 +9,36 @@ public class Constants {
     public static final long LAUNCH_GATE_POSITION_DELAY_MILLI = 125;
     public static final PIDFCoefficients LAUNCHER_VELOCITY_PID = new PIDFCoefficients(115, 0, 0, 15);
     public static final long TIME_TO_WAIT_TO_SHOOT_BEFORE_KICK = 800;
+    /** Upper bound on waiting for the launcher to reach speed before shooting anyway. */
+    public static final long MAX_MILLIS_TO_WAIT_FOR_LAUNCHER_VELOCITY = 1000;
     /*HUSKY LENS CONSTANTS*/
     public static final int POLLEN_BLOCK_ID = 1;
     public static final int BLUE_NECTAR_BLOCK_ID = 2;
     public static final int RED_NECTAR_BLOCK_ID = 3;
     /*AUTO CONSTANTS*/
-    public static final long MIN_MILLIS_TO_WAIT_BEFORE_SHOOTING_PRELOAD = 1000;
+    public static final long MIN_MILLIS_TO_WAIT_BEFORE_SHOOTING_PRELOAD = 500;
     public static final long MAX_MILLIS_TO_WAIT_FOR_HIVE_SWITCH = 5000;
     public static final long MILLIS_TO_WAIT_FOR_AFTER_HIVE_SWITCH = 1000;
-    public static final long MILLIS_TO_WAIT_FOR_GARDEN_TRAVEL = 1200;
-    public static final long MILLIS_TO_WAIT_FOR_GARDEN_INTAKE = 1000;
+    public static final long MILLIS_TO_WAIT_FOR_GARDEN_TRAVEL = 2000;
+    /** Steering waypoints count as reached this close, so the robot keeps moving through them. */
+    public static final double WAYPOINT_PASS_THROUGH_TOLERANCE_INCHES = 6.0;
+    /** Outer waypoints sit about 4.3 in. from the hive frame, so they allow little corner cutting. */
+    public static final double OUTER_WAYPOINT_PASS_THROUGH_TOLERANCE_INCHES = 2.0;
+
+    /** Fraction of a tangent-heading leg spent facing the direction of travel before turning to the target heading. */
+    public static final double TANGENT_HEADING_FRACTION = 0.7;
+
+    public static double getWaypointPassThroughTolerance(WaypointSeriesType waypointSeriesType) {
+        return waypointSeriesType == WaypointSeriesType.OUTER
+                ? OUTER_WAYPOINT_PASS_THROUGH_TOLERANCE_INCHES
+                : WAYPOINT_PASS_THROUGH_TOLERANCE_INCHES;
+    }
+    public static final long MILLIS_TO_WAIT_FOR_GARDEN_INTAKE = 1200;
     public static final long MILLIS_TO_WAIT_FOR_FLOWER_INTAKE = 500;
     public static final long MILLIS_TO_WAIT_FOR_FLOWER_TRAVEL = 2000;
     public static final long FLOWER_TOOL_POSITION_DELAY_MILLIS = 200;
     public static final double FLOWER_COLLECTION_MAX_SPEED = 1.0;
-    public static final double FLOWER_DISTANCE_TO_BACKUP_WHEN_COLLECTING = 7.0;
+    public static final double FLOWER_DISTANCE_TO_BACKUP_WHEN_COLLECTING = 9.0;
     public static final double FLOWER_COLLECT_OSCILLATION_HEADING_VARIATION = Math.toRadians(8.0);
     public static final long MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER = 200;
     public static final double DEFAULT_AUTO_SPEED_MULTIPLIER = 0.85;

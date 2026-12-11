@@ -23,6 +23,8 @@ public class AutoNoCross extends Auto {
     protected SequentialCommandGroup buildAutoCommands() {
         FieldSide startSide = FieldSide.getRobotStartingFieldSide(allianceColor, startingOnActiveSide);
         SequentialCommandGroup commands = new RaceSafeSequentialCommandGroup();
+        // No-cross parks at the park location matching the starting side, regardless of config.
+        parkOnActiveSide = startingOnActiveSide;
         for (Constants.AutoChallengeType challenge : autoStrategy) {
             switch (challenge) {
                 case PRELOAD:

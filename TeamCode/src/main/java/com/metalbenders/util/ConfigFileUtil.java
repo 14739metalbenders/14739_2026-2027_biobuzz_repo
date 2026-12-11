@@ -19,6 +19,7 @@ public class ConfigFileUtil {
 
     public static final String ALLIANCE_COLOR_KEY = "allianceColor";
     public static final String STARTING_ON_ACTIVE_SIDE_KEY = "startingOnActiveSide";
+    public static final String PARK_ON_ACTIVE_SIDE_KEY = "parkOnActiveSide";
     public static final String AUTO_STRATEGY_KEY = "autoStrategy";
     public static final String AUTO_SPEED_MULTIPLIER_KEY = "autoSpeedMultiplier";
     private static final String WAYPOINTS_KEY = "waypoints";
@@ -41,6 +42,15 @@ public class ConfigFileUtil {
                 config.startingOnActiveSide = Boolean.parseBoolean(startingOnActiveSide.trim());
             } else {
                 telemetry.addData("Invalid startingOnActiveSide, returning default", startingOnActiveSide);
+            }
+        }
+        String parkOnActiveSide = properties.getProperty(PARK_ON_ACTIVE_SIDE_KEY);
+        if (parkOnActiveSide != null) {
+            if ("true".equalsIgnoreCase(parkOnActiveSide.trim())
+                    || "false".equalsIgnoreCase(parkOnActiveSide.trim())) {
+                config.parkOnActiveSide = Boolean.parseBoolean(parkOnActiveSide.trim());
+            } else {
+                telemetry.addData("Invalid parkOnActiveSide, returning default", parkOnActiveSide);
             }
         }
         String autoStrategy = properties.getProperty(AUTO_STRATEGY_KEY);
@@ -68,6 +78,8 @@ public class ConfigFileUtil {
         propertiesToStore.setProperty(ALLIANCE_COLOR_KEY, configFile.getAllianceColor().name());
         propertiesToStore.setProperty(STARTING_ON_ACTIVE_SIDE_KEY,
                 Boolean.toString(configFile.isStartingOnActiveSide()));
+        propertiesToStore.setProperty(PARK_ON_ACTIVE_SIDE_KEY,
+                Boolean.toString(configFile.isParkOnActiveSide()));
         propertiesToStore.setProperty(AUTO_STRATEGY_KEY, configFile.getAutoStrategy().toString());
         propertiesToStore.setProperty(WAYPOINTS_KEY, configFile.getWaypointSeriesType().name());
         propertiesToStore.setProperty(AUTO_SPEED_MULTIPLIER_KEY,
@@ -114,6 +126,7 @@ public class ConfigFileUtil {
     public static class ConfigFile {
         private Constants.AllianceColor allianceColor = Constants.AllianceColor.RED;
         private boolean startingOnActiveSide = true;
+        private boolean parkOnActiveSide = true;
         private List<Constants.AutoChallengeType> autoStrategy = Arrays.asList(Constants.AutoChallengeType.values());
         private Constants.WaypointSeriesType waypointSeriesType = Constants.WaypointSeriesType.OUTER;
         private double autoSpeedMultiplier = Constants.DEFAULT_AUTO_SPEED_MULTIPLIER;
@@ -132,6 +145,14 @@ public class ConfigFileUtil {
 
         public void setStartingOnActiveSide(boolean startingOnActiveSide) {
             this.startingOnActiveSide = startingOnActiveSide;
+        }
+
+        public boolean isParkOnActiveSide() {
+            return parkOnActiveSide;
+        }
+
+        public void setParkOnActiveSide(boolean parkOnActiveSide) {
+            this.parkOnActiveSide = parkOnActiveSide;
         }
 
         public List<Constants.AutoChallengeType> getAutoStrategy() {

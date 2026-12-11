@@ -2,6 +2,7 @@ package com.metalbenders.control.commands.autonomous;
 
 import com.arcrobotics.ftclib.command.ConditionalCommand;
 import com.arcrobotics.ftclib.command.InstantCommand;
+import com.arcrobotics.ftclib.command.ParallelCommandGroup;
 import com.arcrobotics.ftclib.command.ParallelRaceGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
@@ -40,16 +41,19 @@ public class CollectAndShootParkSideFlower extends SequentialCommandGroup {
             Constants.WaypointSeriesType waypointSeriesType,
             Constants.AutoChallengeType autoChallengeType) {
         super (
-                new ManualTurretUpdate(robot, 0),
-                new DriveToTargetFieldSide(
-                        robot,
-                        getFlowerFieldSide(autoChallengeType, allianceColor),
-                        allianceColor,
-                        waypointSeriesType),
-                new ConditionalCommand(
-                        new DriveToPosition(robot, PRE_HIVE_SIDE_FLOWER.getPose(allianceColor)),
-                        new InstantCommand(),
-                        () -> autoChallengeType == AutoChallengeType.HIVE_SIDE_FLOWER),
+                // The turret turns to 0 while the robot drives to the flower
+                new ParallelCommandGroup(
+                        new ManualTurretUpdate(robot, 0, false),
+                        new SequentialCommandGroup(
+                                new DriveToTargetFieldSide(
+                                        robot,
+                                        getFlowerFieldSide(autoChallengeType, allianceColor),
+                                        allianceColor,
+                                        waypointSeriesType),
+                                new ConditionalCommand(
+                                        new DriveToPosition(robot, PRE_HIVE_SIDE_FLOWER.getPose(allianceColor)),
+                                        new InstantCommand(),
+                                        () -> autoChallengeType == AutoChallengeType.HIVE_SIDE_FLOWER))),
                 new SetFlowerToolState(robot, DOWN),
                 new RunIntake(robot, INTAKE),
                 collectFromFLower(robot, autoChallengeType, allianceColor),

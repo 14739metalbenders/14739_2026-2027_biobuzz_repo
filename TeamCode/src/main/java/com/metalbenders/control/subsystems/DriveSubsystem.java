@@ -6,6 +6,8 @@ import com.metalbenders.constants.Constants.AllianceColor;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -42,12 +44,24 @@ public class DriveSubsystem extends SubsystemBase {
     }
 
     public void driveToPosition(Pose pose, Double maxSpeed) {
+        driveToPosition(pose, maxSpeed, false);
+    }
+
+    /**
+     * @param tangentFirst face the direction of travel for the first part of the leg, then turn to the target
+     *                     heading for the rest, so the robot does not rotate at the start of the leg
+     */
+    public void driveToPosition(Pose pose, Double maxSpeed, boolean tangentFirst) {
         if (maxSpeed == null) {
             maxSpeed = 1.0;
         }
-        follower.follow(
-                line(follower.pose(), pose).constant(pose.heading())
-                        .with(Constants.foresightConfig.maxPathSpeed.at(maxSpeed * autoSpeedMultiplier)));
+        Path path = line(follower.pose(), pose);
+        path = tangentFirst
+                ? path.heading(Interpolator.piecewise()
+                        .until(com.metalbenders.constants.Constants.TANGENT_HEADING_FRACTION, Interpolator.tangent)
+                        .until(1.0, Interpolator.constant(pose.heading())))
+                : path.constant(pose.heading());
+        follower.follow(path.with(Constants.foresightConfig.maxPathSpeed.at(maxSpeed * autoSpeedMultiplier)));
     }
 
     public Pose getCurrentPose() {

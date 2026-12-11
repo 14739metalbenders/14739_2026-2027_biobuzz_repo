@@ -32,6 +32,7 @@ public class Auto extends Base {
     protected Constants.WaypointSeriesType waypointSeriesType;
     private SequentialCommandGroup autoCommands;
     protected boolean startingOnActiveSide;
+    protected boolean parkOnActiveSide = true;
     private boolean strategyScheduled = false;
 
     @Override
@@ -117,6 +118,6 @@ public class Auto extends Base {
                         new SetLaunchGateState(robot, CLOSED),
                         new SetFlowerToolState(robot, UP)
                 ),
-                new AutoPark(robot, allianceColor, waypointSeriesType));
+                new AutoPark(robot, allianceColor, waypointSeriesType, parkOnActiveSide));
     }
 }

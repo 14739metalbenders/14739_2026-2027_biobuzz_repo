@@ -22,9 +22,6 @@ public class DriveToLaunchAndShoot extends SequentialCommandGroup {
                                 .getLaunchLocation(FieldSide.getCurrentFieldSide(robot.getDrive().getCurrentPose()))
                                 .getPose(allianceColor)),
 
-                //check if the hive is transitioning
-//                new CheckForHiveTransition(robot, timeToWaitForHiveSwitchMillis),
-
                 //check if hive is visible, if not drive to the opposite field side and then drive to the launch location
                 new ConditionalCommand(
                         new InstantCommand(),

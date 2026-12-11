@@ -1,7 +1,6 @@
 package com.metalbenders.control.commands.autonomous.nocross;
 
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
-import com.arcrobotics.ftclib.command.WaitCommand;
 import com.metalbenders.constants.Constants;
 import com.metalbenders.constants.FieldLocation;
 import com.metalbenders.constants.FieldSide;
@@ -20,7 +19,6 @@ public class ShootNoCross extends SequentialCommandGroup {
         super(
                 new DriveToPosition(robot, FieldLocation.getLaunchLocation(fieldSide).getPose(allianceColor)),
                 new WaitForHiveActiveOnSide(robot, fieldSide),
-                new WaitCommand(500),
                 new AutoShoot(robot));
     }
 

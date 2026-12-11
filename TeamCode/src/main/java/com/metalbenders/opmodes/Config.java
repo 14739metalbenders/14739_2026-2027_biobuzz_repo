@@ -25,6 +25,7 @@ public class Config extends LinearOpMode {
             "Starting on Active Side",
             "Waypoint Series Type",
             "Auto Strategy",
+            "Park Location",
             "Auto Speed Multiplier",
             "Save configuration"
     };
@@ -65,6 +66,7 @@ public class Config extends LinearOpMode {
             telemetry.addData("Starting on Active Side", configFile.isStartingOnActiveSide());
             telemetry.addData("Waypoint Series Type", configFile.getWaypointSeriesType());
             telemetry.addData("Auto Strategy", configFile.getAutoStrategy());
+            telemetry.addData("Park Location", formatParkLocation(configFile.isParkOnActiveSide()));
             telemetry.addData("Auto Speed Multiplier", formatSpeed(configFile.getAutoSpeedMultiplier()));
         } catch (IOException e) {
             telemetry.addData("Error saving configuration", e.getMessage());
@@ -118,7 +120,7 @@ public class Config extends LinearOpMode {
                 configFile.isStartingOnActiveSide() ? "Active Side" : "Inactive Side",
                 configFile.getWaypointSeriesType(),
                 configFile.getAutoStrategy(),
-                formatSpeed(configFile.getAutoSpeedMultiplier())
+                formatParkLocation(configFile.isParkOnActiveSide()),(configFile.getAutoSpeedMultiplier())
         };
 
         for (int i = 0; i < CONFIG_LABELS.length; i++) {
@@ -153,6 +155,9 @@ public class Config extends LinearOpMode {
                         direction));
                 break;
             case 4:
+                configFile.setParkOnActiveSide(!configFile.isParkOnActiveSide());
+                break;
+            case 5:
                 configFile.setAutoSpeedMultiplier(
                         Math.round((configFile.getAutoSpeedMultiplier()
                                 + direction * Constants.AUTO_SPEED_MULTIPLIER_STEP) * 100.0) / 100.0);
@@ -345,6 +350,10 @@ public class Config extends LinearOpMode {
         }
 
         return currentSelection;
+    }
+
+    private String formatParkLocation(boolean parkOnActiveSide) {
+        return parkOnActiveSide ? "Active Side" : "Inactive Side";
     }
 
     private String formatSpeed(double multiplier) {

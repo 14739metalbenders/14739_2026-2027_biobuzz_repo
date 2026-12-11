@@ -25,7 +25,7 @@ public class CollectAndShootHiveSideFlowerNoCross extends SequentialCommandGroup
             FieldSide fieldSide) {
         super(
                 new ParallelCommandGroup(
-                    new ManualTurretUpdate(robot, -170),
+                    new ManualTurretUpdate(robot, -170, false),
                     new SetFlowerToolState(robot, DOWN),
                     new RunIntake(robot, INTAKE)
                 ),

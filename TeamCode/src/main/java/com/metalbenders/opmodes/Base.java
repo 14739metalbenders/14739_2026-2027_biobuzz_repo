@@ -75,6 +75,7 @@ public abstract class Base extends CommandOpMode {
         if (getOpModeType() == Constants.OpModeType.AUTO) {
             Auto auto = (Auto) this;
             telemetry.addData("Starting On Active Side", auto.startingOnActiveSide);
+            telemetry.addData("Park On Active Side", auto.parkOnActiveSide);
             telemetry.addData("Auto Strategy", auto.autoStrategy);
             telemetry.addData("Waypoint Series Type", auto.waypointSeriesType);
             telemetry.addData("Auto Speed Multiplier", autoSpeedMultiplier);
@@ -129,6 +130,7 @@ public abstract class Base extends CommandOpMode {
         if (getOpModeType() == Constants.OpModeType.AUTO) {
             Auto auto = (Auto) this;
             auto.startingOnActiveSide = configFile.isStartingOnActiveSide();
+            auto.parkOnActiveSide = configFile.isParkOnActiveSide();
             auto.autoStrategy = configFile.getAutoStrategy();
             auto.waypointSeriesType = configFile.getWaypointSeriesType();
         }

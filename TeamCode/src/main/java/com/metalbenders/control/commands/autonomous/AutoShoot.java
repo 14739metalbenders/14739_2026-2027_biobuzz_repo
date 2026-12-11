@@ -3,6 +3,7 @@ package com.metalbenders.control.commands.autonomous;
 import com.arcrobotics.ftclib.command.ParallelDeadlineGroup;
 import com.arcrobotics.ftclib.command.SequentialCommandGroup;
 import com.arcrobotics.ftclib.command.WaitCommand;
+import com.arcrobotics.ftclib.command.WaitUntilCommand;
 import com.metalbenders.constants.Constants;
 import com.metalbenders.control.commands.launcher.SetLaunchGateState;
 import com.metalbenders.control.commands.intake.RunIntake;
@@ -34,7 +35,9 @@ public class AutoShoot extends SequentialCommandGroup {
 
     private void addShootCommands(RobotContainer robot) {
         addCommands(
-                new WaitCommand(500),
+                new WaitUntilCommand(launchSubsystem::isAtTargetVelocity)
+                        .withTimeout(Constants.MAX_MILLIS_TO_WAIT_FOR_LAUNCHER_VELOCITY),
+                new WaitCommand(300),
                 new ParallelDeadlineGroup(
                         new WaitCommand(TIME_TO_WAIT_TO_SHOOT_BEFORE_KICK),
                         new SetLaunchGateState(robot, OPEN),
