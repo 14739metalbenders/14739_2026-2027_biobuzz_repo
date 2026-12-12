@@ -47,7 +47,7 @@ public class IntakeSubsystem extends SubsystemBase {
             this.intakeState = intakeState;
             intakeMotor.setVelocity(this.intakeState.getTargetVelocity());
             if (intakeState == SHOOT) {
-                intakeMotor2.setVelocity(this.intakeState.getTargetVelocity() / 1.4);
+                intakeMotor2.setVelocity(this.intakeState.getTargetVelocity() / 1.3);
             } else if (intakeState == INTAKE ){
                 intakeMotor2.setVelocity(this.intakeState.getTargetVelocity() - 800);
             } else {

@@ -18,7 +18,7 @@ public enum FieldLocation {
     ACTIVE_SIDE_PARK(
             new Pose(10, 92, Math.toRadians(0)), Symmetry.ROTATE_180),
     INACTIVE_SIDE_PARK(
-            new Pose(10, 123, Math.toRadians(0)), Symmetry.ROTATE_180),
+            new Pose(10, 121, Math.toRadians(0)), Symmetry.ROTATE_180),
     //Teleop fallback when no auto pose is available: field center, heading 0 (red) / 180 (blue)
     TELEOP_DEFAULT(
             new Pose(72, 72, Math.toRadians(0)), Symmetry.NONE),
