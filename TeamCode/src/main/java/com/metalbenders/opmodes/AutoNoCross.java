@@ -31,10 +31,9 @@ public class AutoNoCross extends Auto {
                     commands.addCommands(new ShootNoCross(robot, allianceColor, startSide, false));
                     break;
                 case GARDEN:
-                case PARTNER_PRELOAD:
                     if (isOnStartSide(challenge, startSide)) {
                         commands.addCommands(
-                                new CollectAndShootGardenNoCross(robot, allianceColor, challenge, startSide));
+                                new CollectAndShootGardenNoCross(robot, allianceColor, startSide));
                     }
                     break;
                 case PARK_SIDE_FLOWER:

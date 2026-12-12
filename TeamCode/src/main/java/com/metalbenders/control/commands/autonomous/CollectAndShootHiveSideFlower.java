@@ -43,22 +43,20 @@ public class CollectAndShootHiveSideFlower extends SequentialCommandGroup {
             Constants.WaypointSeriesType waypointSeriesType,
             AutoChallengeType autoChallengeType) {
         addCommands(
-                // The turret turns to 0 while the robot drives to the flower
+                new ManualTurretUpdate(robot, 0, false)
+                        .withTimeout(MILLIS_TO_WAIT_FOR_TURRET_TO_ZERO),
+                new DriveToTargetFieldSide(
+                        robot,
+                        getFlowerFieldSide(autoChallengeType, allianceColor),
+                        allianceColor,
+                        waypointSeriesType),
+                new ConditionalCommand(
+                        new DriveToPosition(robot, PRE_HIVE_SIDE_FLOWER.getPose(allianceColor)),
+                        new InstantCommand(),
+                        () -> autoChallengeType == AutoChallengeType.HIVE_SIDE_FLOWER),
                 new ParallelCommandGroup(
-                        new ManualTurretUpdate(robot, 0, false)
-                                .withTimeout(MILLIS_TO_WAIT_FOR_TURRET_TO_ZERO),
-                        new SequentialCommandGroup(
-                                new DriveToTargetFieldSide(
-                                        robot,
-                                        getFlowerFieldSide(autoChallengeType, allianceColor),
-                                        allianceColor,
-                                        waypointSeriesType),
-                                new ConditionalCommand(
-                                        new DriveToPosition(robot, PRE_HIVE_SIDE_FLOWER.getPose(allianceColor)),
-                                        new InstantCommand(),
-                                        () -> autoChallengeType == AutoChallengeType.HIVE_SIDE_FLOWER))),
-                new ParallelCommandGroup(
-                    new ManualTurretUpdate(robot, -170, false),
+                    new ManualTurretUpdate(robot, -170, false)
+                            .withTimeout(MILLIS_TO_WAIT_FOR_TURRET_TO_ZERO),
                     new SetFlowerToolState(robot, DOWN),
                     new RunIntake(robot, INTAKE)),
                 collectFromFLower(robot, autoChallengeType, allianceColor),
@@ -74,7 +72,6 @@ public class CollectAndShootHiveSideFlower extends SequentialCommandGroup {
                                         getWaypointLocation(
                                                 getFlowerFieldSide(autoChallengeType, allianceColor), waypointSeriesType)
                                                 .getPose(allianceColor))
-                                        .passThrough(Constants.getWaypointPassThroughTolerance(waypointSeriesType))
                         ),
                         new SequentialCommandGroup(
                                 new DriveToPosition(

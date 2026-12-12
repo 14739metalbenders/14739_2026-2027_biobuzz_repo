@@ -10,9 +10,9 @@ public enum FieldLocation {
     AUDIENCE_SIDE_LAUNCH(
             new Pose(60, 15, Math.toRadians(90)), Symmetry.MIRROR_X),
     AUDIENCE_SIDE_OUTER_WAYPOINT(
-            new Pose(36, 42, Math.toRadians(270)), Symmetry.MIRROR_X),
+            new Pose(36, 42, Math.toRadians(90)), Symmetry.MIRROR_X),
     AUDIENCE_SIDE_INNER_WAYPOINT(
-            new Pose(60, 30, Math.toRadians(270)), Symmetry.MIRROR_X),
+            new Pose(60, 30, Math.toRadians(90)), Symmetry.MIRROR_X),
     AUDIENCE_SIDE_HIVE_CELL(
             new Pose(57.75, 57, Math.toRadians(270)), Symmetry.MIRROR_X),
     ACTIVE_SIDE_PARK(
@@ -28,9 +28,9 @@ public enum FieldLocation {
     SCORE_SIDE_LAUNCH(
             new Pose(60, 129, Math.toRadians(270)), Symmetry.MIRROR_X),
     SCORE_SIDE_OUTER_WAYPOINT(
-            new Pose(36, 102, Math.toRadians(90)), Symmetry.MIRROR_X),
+            new Pose(36, 102, Math.toRadians(270)), Symmetry.MIRROR_X),
     SCORE_SIDE_INNER_WAYPOINT(
-            new Pose(60, 120, Math.toRadians(90)), Symmetry.MIRROR_X),
+            new Pose(60, 120, Math.toRadians(270)), Symmetry.MIRROR_X),
     SCORE_SIDE_HIVE_CELL(
             new Pose(57.75, 87, Math.toRadians(90)), Symmetry.MIRROR_X),
     //Flower Locations

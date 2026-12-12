@@ -24,8 +24,7 @@ public class AutoPark extends SequentialCommandGroup {
                         new DriveToPosition(
                                 robot,
                                 () -> FieldLocation.getWaypointLocation(
-                                        FieldSide.getChallengeFieldSide(allianceColor, Constants.AutoChallengeType.PARK), waypointSeriesType).getPose(allianceColor))
-                                .passThrough(Constants.getWaypointPassThroughTolerance(waypointSeriesType)),
+                                        FieldSide.getChallengeFieldSide(allianceColor, Constants.AutoChallengeType.PARK), waypointSeriesType).getPose(allianceColor)),
                         new InstantCommand(),
                         () -> UNDER_HIVE_FIELD_BOUNDARY.isPoseWithinBoundary(robot.getDrive().getCurrentPose())),
                 new DriveToTargetFieldSide(
@@ -33,7 +32,7 @@ public class AutoPark extends SequentialCommandGroup {
                         () -> FieldSide.getChallengeFieldSide(allianceColor, Constants.AutoChallengeType.PARK),
                         allianceColor,
                         waypointSeriesType),
-                new DriveToPosition(robot, getPreParkPose(parkLocation, allianceColor)).passThrough().tangentHeading(),
+                new DriveToPosition(robot, getPreParkPose(parkLocation, allianceColor)),
                 new DriveToPosition(robot, parkLocation));
     }
 
