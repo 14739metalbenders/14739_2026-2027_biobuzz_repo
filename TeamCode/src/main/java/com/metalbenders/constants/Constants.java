@@ -78,7 +78,7 @@ public class Constants {
 
     public enum LaunchGateState {
         OPEN(0.5),
-        CLOSED(0.85),
+        CLOSED(0.87),
         KICK(0.12);
 
         private final double position;
