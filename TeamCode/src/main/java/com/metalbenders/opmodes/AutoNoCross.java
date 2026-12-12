@@ -28,7 +28,7 @@ public class AutoNoCross extends Auto {
         for (Constants.AutoChallengeType challenge : autoStrategy) {
             switch (challenge) {
                 case PRELOAD:
-                    commands.addCommands(new ShootNoCross(robot, allianceColor, startSide));
+                    commands.addCommands(new ShootNoCross(robot, allianceColor, startSide, false));
                     break;
                 case GARDEN:
                 case PARTNER_PRELOAD:

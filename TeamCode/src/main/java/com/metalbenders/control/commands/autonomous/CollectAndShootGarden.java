@@ -8,6 +8,7 @@ import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
 import com.metalbenders.control.RobotContainer;
 import com.metalbenders.control.commands.turret.ManualTurretUpdate;
+import static com.metalbenders.constants.Constants.MILLIS_TO_WAIT_FOR_TURRET_TO_ZERO;
 import com.pedropathing.math.Pose;
 
 import static com.metalbenders.constants.Constants.IntakeState.INTAKE;
@@ -42,7 +43,10 @@ public class CollectAndShootGarden extends SequentialCommandGroup {
                         .withTimeout(MILLIS_TO_WAIT_FOR_GARDEN_TRAVEL));
         // The turret turns to 0 while the robot drives to the garden
         addCommands(
-                new ParallelCommandGroup(new ManualTurretUpdate(robot, 0, false), approach),
+                new ParallelCommandGroup(
+                        new ManualTurretUpdate(robot, 0, false)
+                                .withTimeout(MILLIS_TO_WAIT_FOR_TURRET_TO_ZERO),
+                        approach),
                 new RunIntake(robot, INTAKE),
                 new DriveToPosition(robot, getIntakeEndPose(autoChallengeType, allianceColor))
                         .withTimeout(MILLIS_TO_WAIT_FOR_GARDEN_INTAKE),

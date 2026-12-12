@@ -15,6 +15,7 @@ import com.metalbenders.control.commands.flowertool.SetFlowerToolState;
 import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
 import com.metalbenders.control.commands.turret.ManualTurretUpdate;
+import static com.metalbenders.constants.Constants.MILLIS_TO_WAIT_FOR_TURRET_TO_ZERO;
 import com.pedropathing.math.Pose;
 
 import static com.metalbenders.constants.Constants.AllianceColor;
@@ -44,7 +45,8 @@ public class CollectAndShootHiveSideFlower extends SequentialCommandGroup {
         addCommands(
                 // The turret turns to 0 while the robot drives to the flower
                 new ParallelCommandGroup(
-                        new ManualTurretUpdate(robot, 0, false),
+                        new ManualTurretUpdate(robot, 0, false)
+                                .withTimeout(MILLIS_TO_WAIT_FOR_TURRET_TO_ZERO),
                         new SequentialCommandGroup(
                                 new DriveToTargetFieldSide(
                                         robot,
@@ -141,7 +143,7 @@ public class CollectAndShootHiveSideFlower extends SequentialCommandGroup {
                                 .withTimeout(MILLIS_TO_WAIT_FOR_OSCILLATION_ON_FLOWER)));
         return oscillationGroup;
     }
-    private static Pose getFlowerBackupPose(
+    public static Pose getFlowerBackupPose(
             AutoChallengeType autoChallengeType, AllianceColor allianceColor) {
         Pose flowerPose = getFlowerPose(autoChallengeType, allianceColor);
         if (autoChallengeType == AutoChallengeType.PARK_SIDE_FLOWER) {

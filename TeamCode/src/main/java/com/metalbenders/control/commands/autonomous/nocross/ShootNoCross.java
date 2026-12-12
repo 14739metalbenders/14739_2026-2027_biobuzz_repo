@@ -7,20 +7,38 @@ import com.metalbenders.constants.FieldSide;
 import com.metalbenders.control.RobotContainer;
 import com.metalbenders.control.commands.autonomous.AutoShoot;
 import com.metalbenders.control.commands.autonomous.DriveToPosition;
-import com.metalbenders.control.commands.turret.ManualTurretUpdate;
 
 /** Drives to the launch location on the given side, waits for the hive to be active there, and shoots. */
 public class ShootNoCross extends SequentialCommandGroup {
+
+    private boolean driveToLaunch = true;
+
+    public ShootNoCross(
+            RobotContainer robot,
+            Constants.AllianceColor allianceColor,
+            FieldSide fieldSide,
+            boolean driveToLaunch) {
+        this.driveToLaunch = driveToLaunch;
+        populateCommands(robot, allianceColor, fieldSide);
+    }
 
     public ShootNoCross(
             RobotContainer robot,
             Constants.AllianceColor allianceColor,
             FieldSide fieldSide) {
-        super(
-                new DriveToPosition(robot, FieldLocation.getLaunchLocation(fieldSide).getPose(allianceColor)),
-                new WaitForHiveActiveOnSide(robot, fieldSide),
-                new AutoShoot(robot));
+        populateCommands(robot, allianceColor, fieldSide);
     }
 
-
+    private void populateCommands(
+            RobotContainer robot,
+            Constants.AllianceColor allianceColor,
+            FieldSide fieldSide) {
+        if(driveToLaunch) {
+            addCommands(new DriveToPosition(robot, FieldLocation.getLaunchLocation(fieldSide).getPose(allianceColor)));
+        }
+        addCommands(
+                new WaitForHiveActiveOnSide(robot, fieldSide),
+                new AutoShoot(robot)
+        );
+    }
 }

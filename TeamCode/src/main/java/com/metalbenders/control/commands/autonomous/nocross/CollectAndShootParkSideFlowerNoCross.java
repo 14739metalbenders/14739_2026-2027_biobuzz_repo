@@ -10,6 +10,7 @@ import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
 import com.metalbenders.control.commands.turret.ManualTurretUpdate;
 
+import static com.metalbenders.constants.Constants.MILLIS_TO_WAIT_FOR_TURRET_TO_ZERO;
 import static com.metalbenders.constants.Constants.FlowerToolState.DOWN;
 import static com.metalbenders.constants.Constants.FlowerToolState.UP;
 import static com.metalbenders.constants.Constants.IntakeState.INTAKE;
@@ -23,7 +24,8 @@ public class CollectAndShootParkSideFlowerNoCross extends SequentialCommandGroup
             Constants.AutoChallengeType autoChallengeType,
             FieldSide fieldSide) {
         super(
-                new ManualTurretUpdate(robot, 0, false),
+                new ManualTurretUpdate(robot, 0, false)
+                        .withTimeout(MILLIS_TO_WAIT_FOR_TURRET_TO_ZERO),
                 new SetFlowerToolState(robot, DOWN),
                 new RunIntake(robot, INTAKE),
                 CollectAndShootParkSideFlower.collectFromFLower(robot, autoChallengeType, allianceColor),

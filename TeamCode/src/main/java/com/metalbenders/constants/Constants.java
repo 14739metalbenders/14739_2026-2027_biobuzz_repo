@@ -34,6 +34,7 @@ public class Constants {
                 : WAYPOINT_PASS_THROUGH_TOLERANCE_INCHES;
     }
     public static final long MILLIS_TO_WAIT_FOR_GARDEN_INTAKE = 1200;
+    public static final long MILLIS_TO_WAIT_FOR_TURRET_TO_ZERO = 400;
     public static final long MILLIS_TO_WAIT_FOR_FLOWER_INTAKE = 500;
     public static final long MILLIS_TO_WAIT_FOR_FLOWER_TRAVEL = 2000;
     public static final long FLOWER_TOOL_POSITION_DELAY_MILLIS = 200;

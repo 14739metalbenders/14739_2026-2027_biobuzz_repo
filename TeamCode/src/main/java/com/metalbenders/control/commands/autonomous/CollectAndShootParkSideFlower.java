@@ -15,6 +15,7 @@ import com.metalbenders.control.commands.intake.RunIntake;
 import com.metalbenders.control.commands.intake.StopIntake;
 import com.metalbenders.control.RobotContainer;
 import com.metalbenders.control.commands.turret.ManualTurretUpdate;
+import static com.metalbenders.constants.Constants.MILLIS_TO_WAIT_FOR_TURRET_TO_ZERO;
 import com.pedropathing.math.Pose;
 
 import static com.metalbenders.constants.Constants.AllianceColor;
@@ -43,7 +44,8 @@ public class CollectAndShootParkSideFlower extends SequentialCommandGroup {
         super (
                 // The turret turns to 0 while the robot drives to the flower
                 new ParallelCommandGroup(
-                        new ManualTurretUpdate(robot, 0, false),
+                        new ManualTurretUpdate(robot, 0, false)
+                                .withTimeout(MILLIS_TO_WAIT_FOR_TURRET_TO_ZERO),
                         new SequentialCommandGroup(
                                 new DriveToTargetFieldSide(
                                         robot,

@@ -69,7 +69,7 @@ public class RobotContainer {
         lighting = new LightingSubsystem(hardwareMap, telemetry, allianceColor);
         if (opModeType == OpModeType.AUTO) {
             lidar = new LidarSubsystem(hardwareMap, drive, telemetry);
-            huskyLens = new HuskyLensSubsystem(hardwareMap, telemetry, allianceColor);
+//            huskyLens = new HuskyLensSubsystem(hardwareMap, telemetry, allianceColor);
         }
         // Run from each subsystem's periodic() so command groups (e.g. autonomous) can't starve them.
         turret.setAutoUpdater(() -> turret.updateTurretPosition(
